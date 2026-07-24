@@ -11,7 +11,12 @@ def create_divider(width):
     return d
 
 def generate_letter_pdf():
-    pdf_path = r"G:\My Drive\Resume\motivation_letter_vincent.pdf"
+    import sys
+    if len(sys.argv) > 1:
+        pdf_path = os.path.abspath(sys.argv[1])
+    else:
+        pdf_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "motivation_letter_vincent.pdf"))
+    
     os.makedirs(os.path.dirname(pdf_path), exist_ok=True)
     
     margin = 54 # 0.75 inch margin for standard letter format

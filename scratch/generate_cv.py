@@ -13,7 +13,11 @@ def create_divider(width):
 
 def generate_pdf():
     # PDF Setup: Letter size with tight 0.35-inch margins to comfortably fit 1 page
-    pdf_path = r"G:\My Drive\Resume\semiconductor_cv_vincent.pdf"
+    import sys
+    if len(sys.argv) > 1:
+        pdf_path = os.path.abspath(sys.argv[1])
+    else:
+        pdf_path = os.path.abspath(os.path.join(os.path.dirname(__file__), "semiconductor_cv_vincent.pdf"))
     
     # Ensure directory exists
     os.makedirs(os.path.dirname(pdf_path), exist_ok=True)
