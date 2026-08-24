@@ -14,6 +14,7 @@
     "self-powered-iot-forest-monitoring-sensor/spec.js",
     "national-robotics-competition-2024/spec.js",
     "linear-regulator-boost-converter/spec.js",
+    "discrete-opamp/spec.js",
     "fpga-signal-processor/spec.js",
     "tunable-gelatin-dra/spec.js"
   ]
