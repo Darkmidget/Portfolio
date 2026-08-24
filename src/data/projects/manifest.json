@@ -15,6 +15,7 @@
     "national-robotics-competition-2024/spec.js",
     "linear-regulator-boost-converter/spec.js",
     "discrete-opamp/spec.js",
+    "sic-vdmos-tcad/spec.js",
     "fpga-signal-processor/spec.js",
     "tunable-gelatin-dra/spec.js"
   ]
