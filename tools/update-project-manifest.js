@@ -1,20 +1,27 @@
 #!/usr/bin/env node
-// Simple helper to add a project filename to manifest.json (idempotent)
-// Usage: node tools/update-project-manifest.js firefighter-display.js
+// Add a project to manifest.json (idempotent).
+// Usage: node tools/update-project-manifest.js <project-id>
+//        node tools/update-project-manifest.js <project-id>/spec.js   (also accepted)
 
 const fs = require('fs');
 const path = require('path');
 
 const manifestPath = path.join(__dirname, '..', 'src', 'data', 'projects', 'manifest.json');
-const arg = process.argv[2];
+let arg = (process.argv[2] || '').trim().replace(/\\/g, '/');
 if (!arg) {
-  console.error('Usage: node tools/update-project-manifest.js <filename.js>');
+  console.error('Usage: node tools/update-project-manifest.js <project-id>');
+  process.exit(1);
+}
+if (!arg.endsWith('.js')) arg = arg.replace(/\/$/, '') + '/spec.js';
+
+const specPath = path.join(__dirname, '..', 'src', 'data', 'projects', arg);
+if (!fs.existsSync(specPath)) {
+  console.error(`Not found: src/data/projects/${arg}`);
   process.exit(1);
 }
 
 try {
-  const raw = fs.readFileSync(manifestPath, 'utf8');
-  const data = JSON.parse(raw);
+  const data = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   data.projects = data.projects || [];
   if (!data.projects.includes(arg)) {
     data.projects.push(arg);

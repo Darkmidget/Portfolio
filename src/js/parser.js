@@ -1,159 +1,269 @@
-/* Markdown Parser Logic */
+/* ========================================
+   Markdown rendering
+   ----------------------------------------
+   parseMarkdown(md)          -> HTML string (synchronous)
+   enhanceMarkdown(container) -> renders math + Mermaid diagrams (async)
 
-function parseMarkdown(md) {
-  if (!md) return '';
-  let html = md;
+   Uses the vendored `marked` library (src/vendor/marked.min.js, GitHub-flavoured
+   Markdown: tables, nested lists, task lists, raw HTML such as <video>).
+   Extras on top of marked:
+     - $inline$ and $$display$$ math    -> KaTeX (loaded from CDN only when used)
+     - ```mermaid code blocks           -> Mermaid diagrams (loaded only when used)
+     - > [!NOTE] / [!TIP] / [!WARNING]  -> styled callout boxes
+     - image/link paths containing spaces keep working
+     - headings get ids so sections can be linked (project.html?id=x#results)
+   ======================================== */
 
-  // Normalize line endings
-  html = html.replace(/\r\n/g, '\n');
+(function () {
+  const KATEX_VERSION = '0.16.47';
+  const MERMAID_URL = 'https://cdn.jsdelivr.net/npm/mermaid@9.4.3/dist/mermaid.min.js';
 
-  // Code blocks (``` ... ```)
-  html = html.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
-    const escaped = code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return `<pre><code class="lang-${lang}">${escaped}</code></pre>`;
-  });
+  const esc = (s) => String(s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  // Inline code
-  html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+  const slugify = (s) => String(s)
+    .toLowerCase()
+    .replace(/<[^>]+>/g, '')
+    .replace(/&[a-z]+;/g, '')
+    .replace(/[^\w\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
 
-  // Images
-  html = html.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" loading="lazy">');
+  // ─── Math extensions ($…$ and $$…$$) ─────────────────────
+  const mathBlock = {
+    name: 'mathBlock',
+    level: 'block',
+    start(src) {
+      const m = src.match(/(?:^|\n)\$\$/);
+      return m ? m.index + (m[0].startsWith('\n') ? 1 : 0) : undefined;
+    },
+    tokenizer(src) {
+      const m = /^\$\$([\s\S]+?)\$\$[^\S\n]*(?:\n|$)/.exec(src);
+      if (m) return { type: 'mathBlock', raw: m[0], text: m[1].trim() };
+    },
+    renderer(t) {
+      return `<div class="math math-display" data-tex="${esc(t.text)}">${esc('$$' + t.text + '$$')}</div>\n`;
+    }
+  };
 
-  // Links
-  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const mathInline = {
+    name: 'mathInline',
+    level: 'inline',
+    start(src) {
+      const i = src.indexOf('$');
+      return i < 0 ? undefined : i;
+    },
+    tokenizer(src) {
+      let m = /^\$\$([\s\S]+?)\$\$/.exec(src);
+      if (m) return { type: 'mathInline', raw: m[0], text: m[1].trim(), display: true };
+      // $x$ : no space just inside the dollars, and not followed by a digit,
+      // so prices like "$5 and $10" are left alone.
+      m = /^\$(?!\s)((?:\\\$|[^$\n])+?)(?<!\s)\$(?!\d)/.exec(src);
+      if (m) return { type: 'mathInline', raw: m[0], text: m[1], display: false };
+    },
+    renderer(t) {
+      const cls = t.display ? 'math math-display' : 'math';
+      return `<span class="${cls}" data-tex="${esc(t.text)}">${esc(t.raw)}</span>`;
+    }
+  };
 
-  // Blockquotes
-  html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+  // ─── Renderer overrides ──────────────────────────────────
+  const renderer = {
+    code(code, infostring) {
+      const lang = (infostring || '').trim().split(/\s+/)[0];
+      if (lang === 'mermaid') return `<div class="mermaid">${esc(code)}</div>\n`;
+      return false; // default rendering
+    },
+    heading(text, level, raw) {
+      return `<h${level} id="${slugify(raw)}">${text}</h${level}>\n`;
+    },
+    image(href, title, text) {
+      const t = title ? ` title="${esc(title)}"` : '';
+      return `<img src="${esc(href)}" alt="${esc(text)}"${t} loading="lazy">`;
+    },
+    link(href, title, text) {
+      const external = /^https?:\/\//.test(href || '');
+      const t = title ? ` title="${esc(title)}"` : '';
+      const target = external ? ' target="_blank" rel="noopener"' : '';
+      return `<a href="${esc(href)}"${t}${target}>${text}</a>`;
+    },
+    table(header, body) {
+      return `<div class="table-wrap"><table><thead>${header}</thead><tbody>${body}</tbody></table></div>\n`;
+    }
+  };
 
-  // Headers (must come before bold processing)
-  html = html.replace(/^#### (.+)$/gm, '<h4>$1</h4>');
-  html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
-  html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
-  html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+  let configured = false;
+  function configure() {
+    if (configured || typeof marked === 'undefined') return;
+    marked.use({ gfm: true, breaks: false, extensions: [mathBlock, mathInline], renderer });
+    configured = true;
+  }
 
-  // Bold
-  html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  // Pre-processing outside fenced/inline code:
+  //  - ![alt](path) inside raw HTML blocks (e.g. an image grid <div>) is turned
+  //    into <img>, because Markdown is not parsed inside HTML blocks
+  //  - link/image targets containing spaces are wrapped in <…> (CommonMark rule)
+  function preprocess(md) {
+    return md.split(/(```[\s\S]*?```|`[^`\n]*`)/g).map((part, i) => {
+      if (i % 2 === 1) return part; // code
+      // Text written straight after a closing HTML block tag (e.g. a caption under
+      // </video>) would be swallowed into the HTML block: give it its own paragraph.
+      part = part.replace(/^([ \t]*<\/(?:video|div|figure|table|iframe|details|section|center|picture|audio)>)[ \t]*\n(?=[ \t]*[^\s<])/gim, '$1\n\n');
+      part = part.replace(/^([ \t]+)!\[([^\]]*)\]\(<?([^)>]+?)>?\)[ \t]*$/gm,
+        (all, indent, alt, src) => `${indent}<img src="${esc(src.trim())}" alt="${esc(alt)}" loading="lazy">`);
+      return part.replace(/(!?\[[^\]]*\]\()([^)<>\n]+)\)/g, (all, open, target) => {
+        if (!/\s/.test(target.trim())) return all;
+        if (/\s+"[^"]*"\s*$/.test(target)) return all; // has a "title"
+        return `${open}<${target.trim()}>)`;
+      });
+    }).join('');
+  }
 
-  // Italic
-  html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  // > [!NOTE] style callouts (GitHub syntax)
+  function applyCallouts(html) {
+    return html.replace(
+      /<blockquote>\s*<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|ERROR)\]\s*(?:<br>)?/g,
+      (_, kind) => `<blockquote class="callout callout-${kind.toLowerCase()}"><p><span class="callout-title">${kind.charAt(0) + kind.slice(1).toLowerCase()}</span>`
+    );
+  }
 
-  // Strikethrough
-  html = html.replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  function parseMarkdown(md) {
+    if (!md) return '';
+    configure();
+    const src = preprocess(String(md).replace(/\r\n?/g, '\n'));
+    if (typeof marked === 'undefined') {
+      console.error('parseMarkdown: marked library not loaded');
+      return `<pre>${esc(src)}</pre>`;
+    }
+    return applyCallouts(marked.parse(src));
+  }
 
-  // Horizontal rules
-  html = html.replace(/^---$/gm, '<hr>');
+  // ─── Lazy loaders for heavy libraries ────────────────────
+  const loaded = {};
+  function loadScript(src) {
+    if (!loaded[src]) {
+      loaded[src] = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Failed to load ' + src));
+        document.head.appendChild(s);
+      });
+    }
+    return loaded[src];
+  }
+  function loadCss(href) {
+    if (document.querySelector(`link[href="${href}"]`)) return;
+    const l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
 
-  // Build blocks
-  const lines = html.split('\n');
-  const blocks = [];
-  let currentBlock = [];
-  let inList = false;
-  let inPre = false;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-
-    // Track pre blocks
-    if (line.startsWith('<pre>')) inPre = true;
-    if (line.includes('</pre>')) { inPre = false; currentBlock.push(line); continue; }
-    if (inPre) { currentBlock.push(line); continue; }
-
-    // Check if line is a list item
-    const listMatch = line.match(/^[-*] (.+)$/);
-
-    if (listMatch) {
-      if (!inList) {
-        if (currentBlock.length > 0) {
-          blocks.push(currentBlock.join('\n'));
-          currentBlock = [];
-        }
-        inList = true;
+  async function renderMath(container) {
+    const nodes = container.querySelectorAll('.math[data-tex]');
+    if (!nodes.length) return;
+    const base = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/`;
+    loadCss(base + 'katex.min.css');
+    try {
+      await loadScript(base + 'katex.min.js');
+    } catch (e) {
+      console.warn(e.message, '- equations shown as plain text');
+      return;
+    }
+    nodes.forEach((el) => {
+      try {
+        katex.render(el.dataset.tex, el, {
+          displayMode: el.classList.contains('math-display'),
+          throwOnError: false
+        });
+      } catch (e) {
+        console.warn('KaTeX could not render:', el.dataset.tex, e);
       }
-      currentBlock.push(`<li>${listMatch[1]}</li>`);
-    } else {
-      if (inList) {
-        blocks.push('<ul>' + currentBlock.join('\n') + '</ul>');
-        currentBlock = [];
-        inList = false;
-      }
+    });
+  }
 
-      // Check for table
-      if (line.trim().startsWith('|')) {
-        let tableLines = [];
-        let j = i;
-        while (j < lines.length && lines[j].trim().startsWith('|')) {
-          tableLines.push(lines[j].trim());
-          j++;
-        }
-
-        if (tableLines.length >= 2 && tableLines[1].includes('---')) {
-          if (currentBlock.length > 0) {
-            blocks.push(currentBlock.join('\n'));
-            currentBlock = [];
-          }
-
-          const tableData = tableLines.map(row =>
-            row.replace(/^\||\|$/g, '').split('|').map(c => c.trim())
-          );
-
-          let tableHtml = '<table><thead><tr>';
-          tableData[0].forEach(h => tableHtml += `<th>${h}</th>`);
-          tableHtml += '</tr></thead><tbody>';
-
-          for (let k = 2; k < tableData.length; k++) {
-            tableHtml += '<tr>';
-            tableData[k].forEach(c => tableHtml += `<td>${c}</td>`);
-            tableHtml += '</tr>';
-          }
-          tableHtml += '</tbody></table>';
-
-          blocks.push(tableHtml);
-          i = j - 1;
-          continue;
-        }
-      }
-
-      // Check for numbered list
-      const numMatch = line.match(/^\d+\. (.+)$/);
-      if (numMatch) {
-        currentBlock.push(`<li>${numMatch[1]}</li>`);
-        if (i + 1 >= lines.length || !lines[i + 1].match(/^\d+\. /)) {
-          blocks.push('<ol>' + currentBlock.join('\n') + '</ol>');
-          currentBlock = [];
-        }
-        continue;
-      }
-
-      if (line.trim() === '') {
-        if (currentBlock.length > 0) {
-          blocks.push(currentBlock.join('\n'));
-          currentBlock = [];
-        }
-      } else {
-        currentBlock.push(line);
-      }
+  async function renderMermaid(container) {
+    const nodes = container.querySelectorAll('.mermaid:not([data-processed])');
+    if (!nodes.length) return;
+    try {
+      await loadScript(MERMAID_URL);
+    } catch (e) {
+      console.warn(e.message, '- diagrams shown as text');
+      return;
+    }
+    mermaid.initialize({ startOnLoad: false, theme: 'dark', securityLevel: 'strict' });
+    try {
+      mermaid.init(undefined, nodes);
+    } catch (e) {
+      console.warn('Mermaid could not render a diagram:', e);
     }
   }
 
-  // Flush remaining
-  if (inList && currentBlock.length > 0) {
-    blocks.push('<ul>' + currentBlock.join('\n') + '</ul>');
-  } else if (currentBlock.length > 0) {
-    blocks.push(currentBlock.join('\n'));
+  // ─── Images: enlarge tiny ones, click to zoom ────────────
+  function enhanceImages(container) {
+    container.querySelectorAll('img').forEach((img) => {
+      if (img.dataset.enhanced) return;
+      img.dataset.enhanced = '1';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      const upscale = () => {
+        // Small screenshots/schematic crops render unreadably tiny at natural size
+        if (img.naturalWidth && img.naturalWidth < 320 && !img.closest('table, .video-grid')) {
+          img.style.width = Math.min(img.naturalWidth * 2.5, 520) + 'px';
+          img.classList.add('img-upscaled');
+        }
+      };
+      if (img.complete) upscale(); else img.addEventListener('load', upscale, { once: true });
+      if (!img.closest('a')) {
+        img.classList.add('zoomable');
+        img.addEventListener('click', () => openLightbox(img));
+      }
+    });
   }
 
-  // Wrap non-tagged blocks in <p>
-  html = blocks.map(block => {
-    block = block.trim();
-    if (!block) return '';
-    if (/^<(h[1-6]|ul|ol|li|pre|blockquote|hr|img|div|table|video)/.test(block)) return block;
-    return `<p>${block.replace(/\n/g, '<br>')}</p>`;
-  }).join('\n');
+  function openLightbox(img) {
+    const box = document.createElement('div');
+    box.className = 'lightbox';
+    box.setAttribute('role', 'dialog');
+    const big = document.createElement('img');
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    box.appendChild(big);
+    if (img.alt) {
+      const cap = document.createElement('div');
+      cap.className = 'lightbox-caption';
+      cap.textContent = img.alt;
+      box.appendChild(cap);
+    }
+    const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = (e) => { if (e.key === 'Escape') close(); };
+    box.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    document.body.appendChild(box);
+  }
 
-  // Clean up adjacent blockquotes
-  html = html.replace(/<\/blockquote>\n<blockquote>/g, '<br>');
+  // Large diagrams: show at natural size and scroll sideways instead of shrinking
+  function fitMermaid(container) {
+    container.querySelectorAll('.mermaid svg').forEach((svg) => {
+      const natural = parseFloat(svg.style.maxWidth) || (svg.viewBox && svg.viewBox.baseVal && svg.viewBox.baseVal.width) || 0;
+      const box = svg.parentElement.clientWidth - 32;
+      if (natural > box * 1.15) {
+        svg.style.maxWidth = 'none';
+        svg.style.width = Math.min(natural, box * 2.2) + 'px';
+        svg.parentElement.classList.add('mermaid-wide');
+      }
+    });
+  }
 
-  return html;
-}
+  async function enhanceMarkdown(container) {
+    if (!container) return;
+    enhanceImages(container);
+    await Promise.all([renderMath(container), renderMermaid(container)]);
+    fitMermaid(container);
+  }
 
-if (typeof window !== 'undefined') window.parseMarkdown = parseMarkdown;
+  window.parseMarkdown = parseMarkdown;
+  window.enhanceMarkdown = enhanceMarkdown;
+})();

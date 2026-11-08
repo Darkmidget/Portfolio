@@ -16,6 +16,7 @@ const PROJECT_discrete_opamp = {
     "Hardware Prototyping"
   ],
   thumbnail: "resources/Pictures/discrete-opamp/overall simulated_circuit.png",
+  thumbnailFit: "contain",
   date: "2026",
   summary:
     "Design, simulation, and physical breadboard hardware implementation of a 4-stage discrete BJT audio amplifier running on ±9V rails to drive an 8Ω load. Features a differential input pair with active mirror load, complementary common-emitter VAS, emitter follower driver, and a Class AB push-pull output stage with global negative feedback.",

@@ -32,7 +32,8 @@
 .project-card-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   transition: transform var(--transition-slow);
 }
 .project-card:hover .project-card-thumb img {
@@ -69,7 +70,6 @@
   font-size: 0.88rem;
   line-height: 1.6;
   margin-bottom: var(--space-4);
-  flex: 1;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -77,6 +77,7 @@
   overflow: hidden;
 }
 .project-card-footer {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -88,3 +89,5 @@
   flex-wrap: wrap;
   gap: var(--space-1);
 }
+/* Wide diagrams/schematics as covers: set thumbnailFit: "contain" in spec.js */
+.project-card-thumb img.fit-contain { object-fit: contain; background: var(--color-surface); }

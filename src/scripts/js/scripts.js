@@ -96,7 +96,14 @@ async function initGlobe() {
     console.log(`[Globe] Generating globe with ${QUOTES.length} items.`);
 
     // Configuration
-    const RADIUS = 250;
+    // Size the sphere to its column: quotes wrap to QUOTE_WIDTH, so the outermost
+    // (front, magnified) quote still stays clear of the hero text beside it.
+    const narrow = (container.clientWidth || 500) < 420; // phones: globe sits below the text
+    const QUOTE_WIDTH = narrow ? 130 : 160;
+    const RADIUS = Math.max(110, Math.min(300, ((container.clientWidth || 500) / 2) - QUOTE_WIDTH / 2 + (narrow ? -15 : 70)));
+    // Give the sphere room vertically so top/bottom quotes aren't clipped.
+    container.style.minHeight = `${Math.round(RADIUS * 2 + 140)}px`;
+    const PERSPECTIVE = 900; // larger = flatter depth scaling, keeps the front quotes compact
     const BASE_SPEED = 0.003;
     const HOVER_DAMPING = 0.05;
 
@@ -143,7 +150,9 @@ async function initGlobe() {
       el.style.left = "50%";
       el.style.top = "50%";
       el.style.cursor = "pointer";
-      el.style.whiteSpace = "nowrap"; // Keep tags on a single line
+      el.style.whiteSpace = "normal";      // wrap long quotes onto 2-3 short lines
+      el.style.width = `${QUOTE_WIDTH}px`;
+      el.style.textAlign = "center";
       
       container.appendChild(el);
 
@@ -245,8 +254,7 @@ async function initGlobe() {
         const finalY = ry.y;
         const finalZ = ry.z;
 
-        const perspective = 600;
-        const scale = perspective / (perspective + finalZ);
+        const scale = PERSPECTIVE / (PERSPECTIVE + finalZ);
         const alpha = 1 - (finalZ + RADIUS) / (2 * RADIUS);
 
         item.el.style.transform = `translate(-50%, -50%) translate3d(${finalX * scale}px, ${finalY * scale}px, 0px) scale(${scale})`;

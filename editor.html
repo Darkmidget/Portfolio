@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Project Editor | Vincent Ho</title>
   <meta name="description" content="Create and edit project entries for the portfolio. Generates code to paste into projects.js.">
+  <link rel="icon" href="resources/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/css/main.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -174,7 +175,7 @@ What did you take away from this project?"></textarea>
             <button class="btn btn-ghost" id="btn-clear" type="button">Clear All</button>
           </div>
           <div class="form-hint" style="margin-bottom: var(--space-4);">
-            Copy the generated code and paste it into the <code>projects</code> array in <code>src/data/projects.js</code>. Don't forget to add a comma after the previous entry!
+            Each project is a folder: <code>src/data/projects/&lt;id&gt;/spec.js</code> + <code>content.md</code>. Generate, download both files into that folder, then run the command shown below. (Quicker: <code>node tools/new-project.js &lt;id&gt;</code> creates the folder for you.)
           </div>
           <pre class="code-output" id="code-output">// Click "Generate Code" to create the project entry...</pre>
           <div id="manifest-helper" style="margin-top:var(--space-4); color:var(--color-text-muted); font-size:0.95rem;">
@@ -190,8 +191,9 @@ What did you take away from this project?"></textarea>
               <li><strong>Fill in the form above</strong> with your project details</li>
               <li><strong>Write your documentation</strong> in the Markdown editor</li>
               <li><strong>Drop images</strong> into the drop zone to preview — then save them to <code>resources/Pictures/your-project-id/</code></li>
-              <li><strong>Click "Generate Code"</strong> and copy the output</li>
-              <li><strong>Open <code>src/data/projects.js</code></strong> and paste the entry into the <code>projects</code> array</li>
+              <li><strong>Click "Generate Code"</strong>, then download <code>spec.js</code> and <code>content.md</code> into <code>src/data/projects/your-project-id/</code></li>
+              <li><strong>Register it:</strong> <code>node tools/update-project-manifest.js your-project-id</code></li>
+              <li><strong>Check it:</strong> <code>node tools/check_projects.js</code> (catches missing images and filename-case mistakes)</li>
               <li><strong>Commit & push</strong> to GitHub — done!</li>
             </ol>
           </div>
@@ -206,10 +208,14 @@ What did you take away from this project?"></textarea>
     window.__onProjectsLoaded = function(){
       renderNavbar('editor');
       renderFooter();
+      window.__initEditor();
     };
   </script>
   <script src="src/data/projects/loader.js"></script>
   <script>
+  // Wrapped in a function: it uses debounce/parseMarkdown/showToast, which only
+  // exist after loader.js has finished (called from __onProjectsLoaded above).
+  window.__initEditor = function () {
 
     // ─── Editor Logic ────────────────────────
 
@@ -251,6 +257,7 @@ What did you take away from this project?"></textarea>
       const md = edContent.value;
       if (md.trim()) {
         previewContent.innerHTML = parseMarkdown(md);
+        enhanceMarkdown(previewContent);
       } else {
         previewContent.innerHTML = '<p style="color: var(--color-text-muted);">Start typing in the editor to see a live preview...</p>';
       }
@@ -388,50 +395,67 @@ What did you take away from this project?"></textarea>
     }
 
     // ─── Generate Code ────────────────────────
+    // Produces the two files of the folder-per-project structure:
+    //   src/data/projects/<id>/spec.js  and  src/data/projects/<id>/content.md
+    let generated = null;
+    const jsStr = (v) => JSON.stringify(String(v || ''));
+
+    function downloadFile(name, text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+    }
+
     document.getElementById('btn-generate').addEventListener('click', () => {
-      const tags = edTags.value
-        .split(',')
-        .map(t => t.trim())
-        .filter(t => t)
-        .map(t => `"${t}"`)
-        .join(', ');
+      const id = (edId.value || 'my-project').trim();
+      const varName = 'PROJECT_' + id.replace(/[^a-zA-Z0-9]/g, '_');
+      const tags = edTags.value.split(',').map(t => t.trim()).filter(Boolean);
 
-      const content = edContent.value.replace(/`/g, '\\`').replace(/\$/g, '\\$');
+      const spec = `const ${varName} = {
+  id: ${jsStr(id)},
+  title: ${jsStr(edTitle.value || 'My Project')},
+  status: ${jsStr(edStatus.value)},
+  category: ${jsStr(edCategory.value || 'General')},
+  tags: ${JSON.stringify(tags)},
+  thumbnail: ${jsStr(edThumbnail.value)},
+  date: ${jsStr(edDate.value || new Date().getFullYear())},
+  summary: ${jsStr(edSummary.value)},
+  featured: ${edFeatured.value === 'true'},
+  links: {
+    github: ${jsStr(edGithub.value)},
+    demo: ${jsStr(edDemo.value)},
+    other: ""
+  },
+  specs: {},
+  contentFile: "src/data/projects/${id}/content.md"
+};
+if (typeof window !== 'undefined') window.${varName} = ${varName};
+`;
+      const content = edContent.value.trim() + '\n';
+      generated = { id, spec, content };
 
-      const code = `    {
-      id: "${edId.value || 'my-project'}",
-      title: "${edTitle.value || 'My Project'}",
-      status: "${edStatus.value}",
-      category: "${edCategory.value || 'General'}",
-      tags: [${tags}],
-      thumbnail: "${edThumbnail.value}",
-      date: "${edDate.value || new Date().getFullYear()}",
-      summary: "${edSummary.value.replace(/"/g, '\\"')}",
-      featured: ${edFeatured.value},
-      links: {
-        github: "${edGithub.value}",
-        demo: "${edDemo.value}",
-        other: "",
-      },
-      content: \`
-${edContent.value}
-      \`
-    },`;
+      codeOutput.textContent =
+        `// ===== src/data/projects/${id}/spec.js =====\n${spec}\n` +
+        `<!-- ===== src/data/projects/${id}/content.md ===== -->\n${content}`;
+      showToast('Generated spec.js and content.md');
 
-      codeOutput.textContent = code;
-      showToast('Code generated! Copy it to projects.js');
-
-      // Show helper command to update manifest.json using the provided Node script
-      const filename = (edId.value || 'my-project').trim() + '.js';
-      const cmd = `node tools/update-project-manifest.js ${filename}`;
+      const cmd = `node tools/update-project-manifest.js ${id}`;
       const helper = document.getElementById('manifest-helper');
       helper.innerHTML = `
-        <div style="display:flex;gap:8px;align-items:center;">
-          <div>To automatically add this project to the loader manifest, run:</div>
-          <code style="background:var(--color-card);padding:6px;border-radius:6px;margin-left:8px;">${cmd}</code>
-          <button class="btn btn-outline" id="copy-manifest-cmd">Copy</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+          <button class="btn btn-outline btn-sm" id="dl-spec">Download spec.js</button>
+          <button class="btn btn-outline btn-sm" id="dl-content">Download content.md</button>
         </div>
-      `;
+        <div>Save both into <code>src/data/projects/${id}/</code>, then register the project:
+          <code style="background:var(--color-card);padding:6px;border-radius:6px;margin-left:4px;">${cmd}</code>
+          <button class="btn btn-ghost btn-sm" id="copy-manifest-cmd">Copy</button>
+        </div>`;
+      document.getElementById('dl-spec').addEventListener('click', () => downloadFile('spec.js', spec));
+      document.getElementById('dl-content').addEventListener('click', () => downloadFile('content.md', content));
       document.getElementById('copy-manifest-cmd').addEventListener('click', () => {
         copyToClipboard(cmd);
         showToast('Command copied');
@@ -441,7 +465,7 @@ ${edContent.value}
     // ─── Copy Button ──────────────────────────
     document.getElementById('btn-copy').addEventListener('click', () => {
       const code = codeOutput.textContent;
-      if (code.startsWith('//')) {
+      if (!generated) {
         showToast('Generate the code first!', 'error');
         return;
       }
@@ -466,10 +490,12 @@ ${edContent.value}
       edContent.value = '';
       previewContent.innerHTML = '<p style="color: var(--color-text-muted);">Start typing in the editor to see a live preview...</p>';
       codeOutput.textContent = '// Click "Generate Code" to create the project entry...';
+      generated = null;
       droppedFiles = [];
       imagePreviews.innerHTML = '';
       showToast('All fields cleared');
     });
+  }; // end __initEditor
   </script>
   <script src="src/js/analytics.js"></script>
 </body>

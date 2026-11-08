@@ -1,59 +1,63 @@
 /* Projects Loader
-   - Keeps a single list of project filenames to load
-   - Loads: project files -> projects.js -> app.js
-   - Calls `window.__onProjectsLoaded()` when finished (if defined)
+   - Reads manifest.json (the single list of project folders to show)
+   - Loads: every project's spec.js -> projects.js -> core UI scripts
+   - Calls `window.__onProjectsLoaded()` when finished (if defined),
+     otherwise dispatches a `projects-ready` event.
 
-   To add a new project file, add its filename to the `PROJECT_FILES` array below.
+   To add a project:  node tools/new-project.js <project-id>
+   (creates the folder, spec.js, content.md and registers it here via manifest.json)
 */
-(function(){
+(function () {
   const BASE = 'src/data/projects/';
-  let PROJECT_FILES = null;
 
-  // Use standard browser caching for production, but bypass cache on localhost or via '?nocache' URL param
-  const isDev = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  // Browser caching is normal on the live site; bypassed on localhost or with ?nocache
+  const isDev = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
   const useCache = !isDev && !window.location.search.includes('nocache');
   const cacheBuster = Date.now();
+  const withBust = (src) => src + (useCache ? '' : (src.includes('?') ? '&' : '?') + 'v=' + cacheBuster);
 
-  function loadScript(src){
+  function loadScript(src) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = src + (useCache ? '' : '?v=' + cacheBuster);
-      s.async = false;
+      s.src = withBust(src);
+      s.async = false; // download in parallel, execute in order
       s.onload = () => resolve(src);
       s.onerror = () => reject(new Error('Failed to load ' + src));
       document.head.appendChild(s);
     });
   }
 
-  async function loadAll(){
-    // Try to load manifest.json; fall back to the hard-coded list if fetch fails
+  function showFatal(message) {
+    console.error('projects-loader:', message);
+    const target = document.querySelector('main') || document.body;
+    const box = document.createElement('div');
+    box.style.cssText = 'margin:120px auto 0;max-width:640px;padding:16px 20px;border:1px solid #7f1d1d;background:#1c0d0d;color:#fca5a5;border-radius:8px;font:14px/1.6 system-ui,sans-serif';
+    box.textContent = 'Sorry, the projects could not be loaded (' + message + '). Please refresh the page.';
+    target.prepend(box);
+  }
+
+  async function loadAll() {
+    // 1. Manifest – always revalidated so newly added projects show up immediately
+    let files;
     try {
-      const res = await fetch(BASE + 'manifest.json' + (useCache ? '' : '?v=' + cacheBuster));
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.projects)) PROJECT_FILES = data.projects;
-      }
+      const res = await fetch(withBust(BASE + 'manifest.json'), { cache: 'no-cache' });
+      if (!res.ok) throw new Error('manifest.json HTTP ' + res.status);
+      const data = await res.json();
+      if (!Array.isArray(data.projects)) throw new Error('manifest.json has no "projects" array');
+      files = data.projects;
     } catch (e) {
-      console.warn('Could not load manifest.json, falling back to embedded list');
+      showFatal(e.message);
+      return;
     }
 
-    if (!PROJECT_FILES) {
-      PROJECT_FILES = [
-        'delivery-robot.js',
-        'portfolio-website.js',
-        'trading-search.js',
-        'firefighter-display.js'
-      ];
-    }
+    // 2. Project spec files (a broken one is skipped, not fatal)
+    const results = await Promise.allSettled(files.map((f) => loadScript(BASE + f)));
+    results.forEach((r) => { if (r.status === 'rejected') console.error(r.reason.message); });
 
-    // 1. Load all project spec files in parallel
-    await Promise.all(PROJECT_FILES.map(f => loadScript(BASE + f)));
-
-    // 2. Load all core modules & app entry point in parallel
-    // Because they all have s.async = false, the browser downloads them in parallel
-    // but executes them in the exact order they are appended.
+    // 3. Core modules & app entry point (executed in this order)
     const coreScripts = [
       'src/data/projects.js',
+      'src/vendor/marked.min.js',
       'src/js/icons.js',
       'src/js/utils.js',
       'src/js/parser.js',
@@ -61,15 +65,19 @@
       'src/js/renderers.js',
       'src/js/app.js'
     ];
-    await Promise.all(coreScripts.map(src => loadScript(src)));
+    try {
+      await Promise.all(coreScripts.map(loadScript));
+    } catch (e) {
+      showFatal(e.message);
+      return;
+    }
 
     if (typeof window.__onProjectsLoaded === 'function') {
       try { window.__onProjectsLoaded(); } catch (e) { console.error(e); }
     } else {
-      // dispatch an event if no callback provided
       window.dispatchEvent(new Event('projects-ready'));
     }
   }
 
-  loadAll().catch(e => console.error('projects-loader error:', e));
+  loadAll().catch((e) => showFatal(e.message));
 })();

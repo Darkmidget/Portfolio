@@ -1,5 +1,4 @@
-## Project Title
-LendAh — Bridging Generations, Investing in the Future.
+> LendAh — Bridging Generations, Investing in the Future.
 
 ## Problem Statement
 Many developed nations hold a large portion of national wealth in the accounts of single retirees and older generations. These funds frequently sit stagnant in low-yield accounts, reducing capital circulation and limiting resources available to younger generations who face rising education costs and liquidity constraints.

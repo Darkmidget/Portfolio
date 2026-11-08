@@ -20,6 +20,7 @@
   <meta property="twitter:title" content="Vincent Ho | Portfolio">
   <meta property="twitter:description" content="Stripping away the noise to build high-impact solutions through code, hardware, and creative engineering.">
   <meta property="twitter:image" content="https://darkmidget.github.io/Portfolio/resources/og-image.png">
+  <link rel="icon" href="resources/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="src/css/main.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -61,23 +62,20 @@
       </div>
     </section>
 
-    <!-- Featured Projects -->
-    <section class="section section-alt">
+    <!-- Projects call-to-action -->
+    <section class="section section-alt projects-cta">
       <div class="container">
-        <h2 class="section-title">Featured Projects</h2>
-        <p class="section-subtitle">Highlighted work from my portfolio — explore the technical details, challenges, and
-          outcomes of each project.</p>
-        <div class="projects-grid" id="featured-projects"></div>
-        <div style="text-align: center; margin-top: var(--space-8);">
-          <a href="projects.html" class="btn btn-outline">
-            View All Projects
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round">
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </a>
-        </div>
+        <h2 class="section-title">Projects</h2>
+        <p class="section-subtitle">Robotics, power electronics, semiconductor devices and embedded systems: each project
+          covers the problem, my role, the engineering detail and the results.</p>
+        <a href="projects.html" class="btn btn-primary">
+          View Projects
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </a>
       </div>
     </section>
 
@@ -115,7 +113,6 @@
     window.__onProjectsLoaded = function () {
       renderNavbar('home');
       renderFooter();
-      renderFeaturedProjects();
       renderSkills();
       renderStats();
     };

@@ -85,7 +85,7 @@ The measurements on the final prototype were exceptional, showing a near-perfect
 
 ---
 
-## Final Reflections: The Journey What We Learned
+## Final Reflections: What We Learned
 This research journey for the **Electromagnetic Waves** module taught us that sustainability and high-performance electronics are not mutually exclusive. 
 
 The core lesson was that **material tunability** is a powerful design tool; by simply adjusting the water-to-impurity ratios, we can create custom-fit RF solutions for the next generation of eco-friendly, wearable medical devices.

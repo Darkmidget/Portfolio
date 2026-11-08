@@ -1,32 +1,92 @@
 # AI Context & Project Structure
 
-This file provides future AI coding assistants with a clear understanding of the project's folder structure, architecture, and data flow. Use this reference to write more accurate code modifications and better comprehend dependencies.
+Reference for AI coding assistants (and future me). Static site, no build step,
+hosted on GitHub Pages: https://darkmidget.github.io/Portfolio/
 
-## 📂 Folder Structure
+## Folder structure
 
-- **`/` (Root)**: Contains main HTML views (e.g., `index.html`, `project.html`, `editor.html`, `analytics.html`).
-- **`/.github/workflows/`**: CI/CD automation. Notably, `analytics-export.yml` runs weekly to aggregate analytics data.
-- **`/analytics-exports/`**: JSON snapshots containing anonymous visitor statistics pushed by GitHub Actions.
-- **`/resources/`**: Static assets. `resources/Pictures/<project-id>/` houses images for each individual project.
-- **`/src/data/`**: The core data layer.
-  - `projects.js`: Central configuration for the user's Profile, Skills, and project array aggregation logic.
-  - `/projects/`: Contains individual JS files for each project (e.g., `delivery-robot.js`) defining a global variable.
-  - `/projects/manifest.json`: Array dictating the specific project files to be loaded.
-  - `/projects/loader.js`: Async loader that fetches the manifest, injects all individual project scripts, loads `projects.js`, and finally boots `app.js`.
-- **`/src/js/`**: Core frontend business logic and class definitions (e.g., `analytics.js` for privacy-centric local tracking).
-- **`/src/scripts/js/`**: Extra lightweight UI utilities and helpers (e.g., `scripts.js`).
-- **`/tools/`**: Local developer scripts (Node.js). E.g., `update-project-manifest.js` quickly adds a newly created project to the manifest.
+```
+Portfolio/
+├── index.html, projects.html, project.html, contact.html   public pages
+├── editor.html, analytics.html          owner tools (hidden from public nav)
+├── src/
+│   ├── data/
+│   │   ├── projects.js                  profile + skills; auto-collects projects
+│   │   ├── quotes.json                  homepage globe quotes
+│   │   └── projects/
+│   │       ├── manifest.json            ORDERED list of projects to load
+│   │       ├── loader.js                boots every page (see "Load order")
+│   │       └── <project-id>/
+│   │           ├── spec.js              card data + quick specs
+│   │           └── content.md           full write-up (Markdown)
+│   ├── js/                              UI logic (app, components, renderers, parser…)
+│   ├── vendor/marked.min.js             Markdown library (vendored, MIT)
+│   ├── css/main.css                     imports every other stylesheet
+│   └── scripts/js/scripts.js            homepage 3D quote globe
+├── resources/
+│   ├── Pictures/<project-id>/           images
+│   └── Videos/<project-id>/             videos (keep each < 50 MB)
+├── tools/                               Node CLI helpers (see below)
+└── .githooks/                           Google Drive desktop.ini cleanup + size guard
+```
 
-## 🏗️ Architecture & Design Principles
+## Load order (every page)
 
-1. **Decoupled Data Rendering**: The frontend dynamically renders HTML views based entirely on JavaScript data objects, ensuring that data is easily managed without touching structural HTML.
-2. **Privacy-First Analytics**: Tracking is handled completely client-side utilizing browser `localStorage` and optionally pushing aggregated data via a GitHub Gist API or GitHub Actions. No database or third-party tracking services are implemented.
-3. **Automated Loading**: Instead of manually mapping scripts, the frontend dynamically maps available projects using `/src/data/projects/loader.js` and `manifest.json`.
+1. The page defines `window.__onProjectsLoaded = () => { render… }`.
+2. `loader.js` fetches `manifest.json` (no-cache), loads every `<id>/spec.js`.
+3. Then loads in order: `projects.js` → `vendor/marked.min.js` → `icons.js` →
+   `utils.js` → `parser.js` → `components.js` → `renderers.js` → `app.js`.
+4. Calls `__onProjectsLoaded()`.
 
-## 🛠️ Standard Procedure: Adding a New Project
+Inline page scripts must not call these helpers before step 4. Put that code
+inside `__onProjectsLoaded` (see `editor.html` → `__initEditor`).
 
-When instructed to create or update a project, strictly follow these steps:
-1. Generate a new file formatted as `src/data/projects/<project-id>.js`.
-2. Populate the global object based on the template in `src/data/projects.js`.
-3. Register the file to the system by executing: `node tools/update-project-manifest.js <project-id>.js`.
-4. Ensure that any newly referenced images are logically path-mapped to `resources/Pictures/<project-id>/`.
+## spec.js schema
+
+```js
+const PROJECT_my_id = {
+  id: "my-id",                 // = folder name; used in project.html?id=my-id
+  title: "…",
+  status: "completed",         // completed | in-progress | planning | on-hold
+  category: "Electronics",     // broad bucket used for the filter pills
+  tags: ["…"],                 // first 3 shown on the card
+  thumbnail: "resources/Pictures/my-id/cover.jpg",
+  date: "2026",
+  summary: "One plain-English sentence (<200 chars).",
+  featured: true,              // homepage
+  links: { github: "", demo: "", other: "" },
+  specs: { "Label": "value" }, // "Quick Specs" grid on the detail page
+  contentFile: "src/data/projects/my-id/content.md"
+};
+if (typeof window !== 'undefined') window.PROJECT_my_id = PROJECT_my_id;
+```
+
+`projects.js` collects every `window.PROJECT_*` automatically. There's no list to
+update there.
+
+## content.md features (src/js/parser.js)
+
+- GitHub-flavoured Markdown via `marked`: tables, nested lists, raw HTML (`<video>`).
+- Math: `$inline$`, `$$display$$`, rendered with KaTeX (loaded only if used).
+- Diagrams: a fenced code block with the language `mermaid`, rendered by Mermaid
+  (loaded only if used).
+- Callouts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`.
+- Headings get ids, so you can link to a section: `project.html?id=x#results`.
+- Paths are relative to the site root: `resources/Pictures/<id>/file.png`.
+
+## Standard procedure: add a project
+
+```bash
+node tools/new-project.js <project-id> "Title"   # folder + spec.js + content.md + manifest
+# add images to resources/Pictures/<project-id>/, edit spec.js and content.md
+node tools/check_projects.js                     # must report 0 errors
+```
+
+## Rules
+
+- Filenames are **case-sensitive on GitHub Pages** (not on Windows). Run
+  `check_projects.js` before pushing.
+- Don't commit files over 100 MB (the pre-commit hook blocks them). Compress
+  videos to about 1080p H.264 at under 50 MB.
+- Don't add a build step or framework. The site must keep working as plain
+  static files.

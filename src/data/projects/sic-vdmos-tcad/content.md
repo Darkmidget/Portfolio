@@ -1,5 +1,3 @@
-# Silicon Carbide (SiC) VDMOS TCAD Simulation & Doping Optimization
-
 ## Project Context & Overview
 
 This project was conducted as part of the **Netherlands-Southeast Asia Semiconductor Talent Programme 2026** (2nd Edition: *Building Semiconductor Talent Capabilities for Southeast Asia's Advanced Manufacturing Sector*) held across Kuala Lumpur and Penang, Malaysia (August 3–14, 2026).

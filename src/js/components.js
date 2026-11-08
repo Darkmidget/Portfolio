@@ -7,13 +7,17 @@ function renderNavbar(activePage) {
   const nav = document.getElementById('navbar-container');
   if (!nav) return;
 
+  // Editor and Analytics are owner tools: hidden from public visitors, shown on
+  // localhost, with ?dev in the URL, or when you are already on that page.
+  const isOwnerView = ['localhost', '127.0.0.1', ''].includes(window.location.hostname)
+    || window.location.search.includes('dev');
   const pages = [
     { href: 'index.html', label: 'Home', id: 'home' },
     { href: 'projects.html', label: 'Projects', id: 'projects' },
     { href: 'contact.html', label: 'Contact', id: 'contact' },
-    { href: 'editor.html', label: 'Editor', id: 'editor' },
-    { href: 'analytics.html', label: 'Analytics', id: 'analytics' },
-  ];
+    { href: 'editor.html', label: 'Editor', id: 'editor', ownerOnly: true },
+    { href: 'analytics.html', label: 'Analytics', id: 'analytics', ownerOnly: true },
+  ].filter(p => !p.ownerOnly || isOwnerView || p.id === activePage);
 
   const linksHtml = pages.map(p =>
     `<a href="${p.href}" class="${p.id === activePage ? 'active' : ''}">${p.label}</a>`

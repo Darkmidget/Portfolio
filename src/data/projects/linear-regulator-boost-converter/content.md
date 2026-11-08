@@ -9,7 +9,7 @@ All circuit logic, transient analysis, and thermal modeling were extensively sim
 The system is engineered to support two critical voltage rails, managing a theoretical continuous draw of **13A** per rail.
 
 | Parameter | 10V Rail Specification | 5V Rail Specification |
-| :--- | : :--- | :--- |
+| :--- | :--- | :--- |
 | **Input Voltage (V<sub>in</sub>)** | 12 V | 6 V |
 | **Output Voltage (V<sub>out</sub>)** | 10 V | 5 V |
 | **Maximum Current (I<sub>max</sub>)** | 13 A | 13 A |

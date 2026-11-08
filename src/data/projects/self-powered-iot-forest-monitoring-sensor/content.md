@@ -1,7 +1,5 @@
 ## Project Overview
 
-Self-Powered IoT Forest Monitoring Sensor
-
 This project developed a modular, self-powered IoT sensor designed to overcome connectivity and power limitations of forest monitoring systems. The device integrates a custom thermal trigger and a specialized wireless communication stack to provide reliable fire detection in off-the-grid environments.
 
 ## Key Contributions

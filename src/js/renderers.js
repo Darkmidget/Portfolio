@@ -5,9 +5,11 @@
  */
 function renderProjectCard(project) {
   const statusClass = project.status.replace(/\s+/g, '-');
+  const placeholder = `<div class="placeholder-icon">${ICONS.code}</div>`;
+  // If the image is missing, swap in the placeholder instead of a broken-image icon
   const thumbnailHtml = project.thumbnail
-    ? `<img src="${project.thumbnail}" alt="${project.title}" loading="lazy">`
-    : `<div class="placeholder-icon">${ICONS.code}</div>`;
+    ? `<img src="${project.thumbnail}" alt="${project.title}" loading="lazy"${project.thumbnailFit === 'contain' ? ' class="fit-contain"' : ''} onerror="this.outerHTML=this.dataset.fallback" data-fallback='${placeholder.replace(/'/g, '&#39;')}'>`
+    : placeholder;
 
   const tagsHtml = project.tags.slice(0, 3).map(tag =>
     `<span class="badge badge-tag">${tag}</span>`
@@ -59,13 +61,13 @@ async function renderProjectDetail() {
   let content = project.content || '';
   if (project.contentFile) {
     try {
-      const res = await fetch(project.contentFile);
-      if (res.ok) {
-        content = await res.text();
-      }
+      // no-cache = revalidate with the server, so edits show up right after a push
+      const res = await fetch(project.contentFile, { cache: 'no-cache' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      content = await res.text();
     } catch (e) {
       console.error('Failed to load project content from:', project.contentFile, e);
-      content = '> [!ERROR]\n> Failed to load project content from file.';
+      content = '> [!ERROR]\n> The write-up for this project could not be loaded. Please refresh the page.';
     }
   }
 
@@ -76,7 +78,7 @@ async function renderProjectDetail() {
   if (project.links.other) linksHtml.push(`<a href="${project.links.other}" target="_blank" class="btn btn-outline btn-sm">${ICONS.link} Link</a>`);
 
   const tagsHtml = project.tags.map(t => `<span class="badge badge-tag">${t}</span>`).join('');
-  const coverHtml = project.thumbnail ? `<img src="${project.thumbnail}" alt="${project.title}" class="project-detail-cover">` : '';
+  const coverHtml = project.thumbnail ? `<img src="${project.thumbnail}" alt="${project.title}" class="project-detail-cover" onerror="this.remove()">` : '';
 
   // Render structured specs if available
   let specsHtml = '';
@@ -120,53 +122,22 @@ async function renderProjectDetail() {
     </div>
   `;
 
-  // Post-render: Process and render Mermaid diagrams dynamically if present
-  console.log('renderProjectDetail: looking for mermaid blocks');
-  const mermaidBlocks = container.querySelectorAll('code.lang-mermaid');
-  console.log('renderProjectDetail: found mermaid blocks count:', mermaidBlocks.length);
-  if (mermaidBlocks.length > 0) {
-    mermaidBlocks.forEach((block, idx) => {
-      try {
-        const pre = block.parentElement;
-        const code = block.textContent || block.innerText;
-        console.log(`Processing mermaid block #${idx}:`, code.substring(0, 50));
-        
-        // Decode HTML entities
-        const decodedCode = code
-          .replace(/&lt;/g, '<')
-          .replace(/&gt;/g, '>')
-          .replace(/&amp;/g, '&');
-        
-        const div = document.createElement('div');
-        div.className = 'mermaid';
-        div.textContent = decodedCode;
-        
-        // Replace the <pre> block with the new <div>
-        pre.parentNode.replaceChild(div, pre);
-        console.log(`Successfully replaced block #${idx} with .mermaid div`);
-      } catch (err) {
-        console.error('Error processing mermaid block:', err);
-      }
-    });
+  const md = container.querySelector('.markdown-content');
+  // The cover photo is already shown above: don't repeat it as the write-up's first image
+  const firstImg = md.querySelector('img');
+  if (firstImg && project.thumbnail && decodeURI(firstImg.getAttribute('src') || '') === decodeURI(project.thumbnail)) {
+    const holder = firstImg.parentElement;
+    firstImg.remove();
+    if (holder && holder.tagName === 'P' && !holder.textContent.trim() && !holder.children.length) holder.remove();
+  }
 
-    // Load and run Mermaid.js dynamically
-    console.log('Loading Mermaid.js dynamically...');
-    if (typeof mermaid === 'undefined') {
-      const script = document.createElement('script');
-      script.src = 'https://cdn.jsdelivr.net/npm/mermaid@9/dist/mermaid.min.js';
-      script.onload = () => {
-        console.log('Mermaid.js loaded successfully. Initializing and running...');
-        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
-        mermaid.init(undefined, '.mermaid');
-      };
-      script.onerror = (err) => {
-        console.error('Failed to load Mermaid.js script:', err);
-      };
-      document.head.appendChild(script);
-    } else {
-      console.log('Mermaid.js already exists. Running...');
-      mermaid.init(undefined, '.mermaid');
-    }
+  // Equations (KaTeX) and diagrams (Mermaid) are loaded only if this page uses them
+  await enhanceMarkdown(md);
+
+  // Jump to #section links after the content exists
+  if (window.location.hash) {
+    const target = document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    if (target) target.scrollIntoView();
   }
 }
 

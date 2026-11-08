@@ -1,6 +1,5 @@
 ## Project Overview
 
-Project Title: Retail Innovation for LG Foods (Singapore)
 
 Objective: Improve retail workflow and consumer engagement for a heritage Singaporean noodle manufacturer through cost-effective design intervention.
 
@@ -22,7 +21,7 @@ Root Cause: LG has strong brand reputation but products were visually "lost" in 
 
 The proposal was implemented in-store using existing infrastructure. Minimal CAPEX yielded a visible premium feel and improved product discovery and restocking efficiency.
 
-### Design Rationale (Recruiter-ready)
+### Design Rationale
 
 - Black Shelving: Color psychology supports black as sophisticated; a dark neutral backdrop increases perceived color saturation of packaging.
 - Strategic Location: Positioning products near the decompression zone captures customers in a discovery mindset rather than the initial speed-through.
