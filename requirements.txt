@@ -1,0 +1,5 @@
+# Python deps for scratch/generate_cv.py and scratch/generate_cover_letter.py
+# Create the venv OUTSIDE Google Drive (see GDRIVE_GIT.md):
+#   py -3.12 -m venv %USERPROFILE%\.venvs\portfolio
+#   %USERPROFILE%\.venvs\portfolio\Scripts\pip install -r requirements.txt
+reportlab

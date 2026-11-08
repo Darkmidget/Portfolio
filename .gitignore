@@ -1,37 +1,112 @@
-# IDE
-.vscode/
-.idea/
+# =====================================================================
+#  Portfolio - .gitignore
+#
+#  This repo lives inside Google Drive (G:\My Drive\App\Portfolio) and is
+#  opened from more than one laptop, so besides the usual dev artefacts it
+#  ignores the junk that Google Drive, Windows and macOS drop into folders.
+#
+#  NOTE: .gitignore cannot reach files *inside* .git/ itself. The
+#  desktop.ini files Google Drive creates in .git/ are removed by
+#  .githooks/drive-clean.sh. See GDRIVE_GIT.md.
+# =====================================================================
+
+# ---- Google Drive for Desktop ---------------------------------------
+[Dd]esktop.ini
+.tmp.drivedownload/
+.tmp.driveupload/
+# Pointer files for native Google Docs/Sheets/Slides (not real content)
+*.gdoc
+*.gsheet
+*.gslides
+*.gdraw
+*.gform
+*.gmap
+*.gsite
+*.gjam
+*.gtable
+
+# ---- Windows ---------------------------------------------------------
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# ---- macOS -----------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+
+# ---- Office / editor lock files & temp files -------------------------
+~$*
+.~lock.*#
+*.tmp
+*.temp
+*.bak
 *.swp
 *.swo
+*~
+*.crdownload
+*.part
 
-# OS files
-.DS_Store
-Thumbs.db
+# ---- Editors / IDE ---------------------------------------------------
+# .vscode/ is still synced between laptops by Google Drive, just not committed.
+.vscode/
+.idea/
 
-# Secrets and Env
+# ---- AI assistants & tooling -----------------------------------------
+.gemini/
+.agents/
+.claude/settings.local.json
+CLAUDE.local.md
+graphify-out/
+
+# ---- Secrets ---------------------------------------------------------
 Secrets/
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
-# Dependencies
-node_modules/
+# ---- Python ----------------------------------------------------------
+# Keep virtual environments OUTSIDE Google Drive (see GDRIVE_GIT.md);
+# these entries are a safety net in case one is created here.
 venv/
 .venv/
 env/
-scripts/python/venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
 
-# AI and Graphify
-.gemini/
-graphify-out/
-.agents/
+# ---- Node ------------------------------------------------------------
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
 
-# Build and Temp
+# ---- Build output, logs, archives ------------------------------------
 dist/
 build/
-*.zip
 *.log
-analytics-exports/
+*.zip
+*.7z
+*.rar
+# Bulk photo dumps (e.g. WeTransfer downloads extracted into resources/)
+wetransfer_*/
 
-# Keep .gitignore and .md files tracked
-# (Removed .gitignore and *.md from this list)
+# ---- Generated personal documents (scratch/generate_cv.py etc.) ------
+scratch/*.pdf
+scratch/*.docx
+
+# ---- Analytics exports created by .github/workflows/analytics-export.yml
+analytics-exports/

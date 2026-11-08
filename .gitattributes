@@ -1,0 +1,24 @@
+# Same line endings on every laptop and on GitHub.
+# The working tree is shared through Google Drive, so laptops with different
+# core.autocrlf settings would otherwise keep flipping files between CRLF/LF.
+* text=auto eol=lf
+
+# Windows scripts need CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets: never convert or diff
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.mp4  binary
+*.mov  binary
+*.webm binary
+*.pdf  binary
+*.zip  binary
+*.woff binary
+*.woff2 binary

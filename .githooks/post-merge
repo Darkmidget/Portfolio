@@ -1,0 +1,4 @@
+#!/bin/sh
+# Remove Google Drive desktop.ini files from .git (see drive-clean.sh)
+sh "$(dirname "$0")/drive-clean.sh"
+exit 0

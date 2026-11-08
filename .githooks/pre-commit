@@ -1,0 +1,27 @@
+#!/bin/sh
+# 1) Remove Google Drive desktop.ini files from .git (see drive-clean.sh)
+sh "$(dirname "$0")/drive-clean.sh"
+
+# 2) Guard against files GitHub rejects (>100 MB) and warn above 50 MB.
+#    Bypass in an emergency with: git commit --no-verify
+block=$((100 * 1024 * 1024))
+warn=$((50 * 1024 * 1024))
+
+report=$(git -c core.quotepath=off diff --cached --name-only --diff-filter=AM | while IFS= read -r f; do
+  size=$(git cat-file -s ":$f" 2>/dev/null) || continue
+  if [ "$size" -gt "$block" ]; then
+    echo "BLOCK $((size / 1048576)) MB  $f"
+  elif [ "$size" -gt "$warn" ]; then
+    echo "WARN  $((size / 1048576)) MB  $f"
+  fi
+done)
+
+if [ -n "$report" ]; then
+  echo "$report" | grep '^WARN' | sed 's/^WARN /pre-commit warning: large file (GitHub warns >50 MB): /' >&2
+  if echo "$report" | grep -q '^BLOCK'; then
+    echo "$report" | grep '^BLOCK' | sed 's/^BLOCK/pre-commit: file too large for GitHub (>100 MB):/' >&2
+    echo "Compress the file (e.g. ffmpeg) or host it elsewhere, then commit again." >&2
+    exit 1
+  fi
+fi
+exit 0
