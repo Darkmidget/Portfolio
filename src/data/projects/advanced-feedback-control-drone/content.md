@@ -186,7 +186,7 @@ is. A heavier plane gets more bands, a lighter one fewer.
 
 ### Electronics on the launcher
 
-![Electronics on the launcher: the Pi 5 with the AI HAT+, the camera on its bracket, the USB-PD power module, the DAC under the guide and the transmitter tray](resources/Pictures/advanced-feedback-control-drone/launcher_electronics_iso.png)
+![Electronics on the launcher: the Pi 5 with the AI HAT+, the camera on its bracket, the USB-PD power module, the GP8413 DAC under the guide and the transmitter tray](resources/Pictures/advanced-feedback-control-drone/launcher_electronics_iso.png)
 
 All the electronics fit in the space around the launcher, and none of it gets in the way of the sled, the bands
 or the plane anywhere along the stroke. Fusion clash checks over the full 182 mm travel confirmed this.
@@ -196,10 +196,10 @@ or the plane anywhere along the stroke. Fusion clash checks over the full 182 mm
 | **Camera Module 3** (Arducam case) | Centred under the rail tip, facing forward | ¼"-20 screw in a slot on a separate bracket. Brackets for 0, 5, 10, 15 and 20° swap without reprinting the plate. | Pi 5 CSI port (about 100 mm ribbon) |
 | **Raspberry Pi 5 + AI HAT+** | On the robot's right side of the Pi/camera plate | M2.5 screws from below into the HAT standoffs | Camera, DAC (I²C), launcher (GPIO 26) |
 | **USB-PD power module** | In a 40 mm-deep pocket tray hung under the plate | Double-sided tape on a flat floor. Both ends stay open for the ports and the fan. | Its USB-C and USB-A outputs face the Pi |
-| **I²C DAC** | On a tongue of the plate, under the guide | Two M3 screws | Pi I²C, and the remote's stick inputs |
+| **GP8413 I²C DAC** | On a tongue of the plate, under the guide | Two M3 screws | Pi I²C, and the remote's stick inputs |
 | **RC transmitter** | Tray behind the NUC, on the rear standoffs | Zip ties through slots, plus ear clips | Its stick inputs come from the DAC, and it sends radio to the plane |
 
-<p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/launcher_electronics_top.png" alt="Top view of the electronics layout with the launcher hidden: camera at the front, Pi to the right, DAC under the guide, transmitter at the back" style="max-width: 560px; width: 100%;"></p>
+<p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/launcher_electronics_top.png" alt="Top view of the electronics layout with the launcher hidden: camera at the front, Pi to the right, GP8413 DAC under the guide, transmitter at the back" style="max-width: 560px; width: 100%;"></p>
 
 > [!NOTE]
 > **Design rules for every printed part.** Each part prints **without supports**, nothing is longer than the
