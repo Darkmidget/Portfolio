@@ -1,5 +1,6 @@
 {
   "projects": [
+    "lite3-robot-dog-ros2/spec.js",
     "delivery-robot/spec.js",
     "portfolio-website/spec.js",
     "exercising-spark/spec.js",
