@@ -104,18 +104,108 @@ graph LR
 
 ## Launcher and camera mount
 
-<!-- TODO: add Fusion 360 renders / photos, e.g.
-![Launcher CAD](resources/Pictures/advanced-feedback-control-drone/launcher_cad.png)
-![Launcher and camera mounted on the Lite3](resources/Pictures/advanced-feedback-control-drone/mounted_on_dog.jpg)
--->
-
 The launcher and the camera sit together on the robot dog's back, with the plane launched from **just above
 the camera**. That placement is what makes the control simple: the camera sits at the start of the plane's
 path, so if the plane flies along the camera-to-ball line, it hits the ball.
 
-- **Launcher:** released by the Pi on GPIO 26, only after the motor has spun up to full throttle.
+Everything below was designed in Fusion 360. The images are renders of the CAD assembly, which includes the
+Lite3 model.
+
+<p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/launcher_hero_robot.png" alt="Fusion 360 render: the launcher, camera and electronics mounted on the back of the DeepRobotics Lite3" style="max-width: 460px; width: 100%;"></p>
+
+- **Launcher:** a rubber-band catapult on a 300 mm MGN12 linear rail, tilted up 10°. The Pi releases it on
+  GPIO 26, only after the plane's motor has spun up to full throttle.
 - **Camera:** Pi Camera Module 3, standard lens, 1280×720 at 30–60 fps, focal length ≈ 940 px. The guidance
   maths uses only the camera's roll, so the exact mounting pitch and yaw don't need calibrating.
+
+### How the launcher works
+
+![Launch sequence: the cam lifts the latch, the bands pull the sled up the rail, the end stop catches the sled and the plane flies on](resources/Pictures/advanced-feedback-control-drone/launcher_launch_sequence.gif)
+
+1. **Cocked.** The sled, with the plane on it, is pulled back to the rear of the rail. Four rubber bands
+   are stretched from pegs at the front of the guide to spools on the sled. A latch hook holds a catch pin on
+   the back of the sled, so the bands can't pull it forward.
+2. **Release.** On the launch command the Pi drives a small JGY370 worm-gear motor. A cam on its shaft turns
+   up under the hook and lifts it off the catch pin.
+3. **Stroke.** The bands pull the sled along the MGN12 rail on an MGN12H carriage, a full **182 mm** stroke at
+   10° up. The ball-bearing carriage keeps the plane on one straight, repeatable line, which is what the
+   camera-based aiming relies on.
+4. **Stop and fly.** A sleeve on the rail tip stops the carriage. The sled stops with it, and the plane carries
+   on off the front at the rail's 10° angle. A return-spring finger, printed into the hook, drops the hook
+   back so it is ready for the next shot.
+
+The two GIFs are slowed down to show the motion. The real stroke is over in a fraction of a second.
+
+![Latch close-up with the blue mount and motor hidden: the cam lifts the hook, the sled's catch pin is freed, then the spring finger drops the hook](resources/Pictures/advanced-feedback-control-drone/launcher_latch_release.gif)
+
+![Latch parts in the cocked position: hook pivot pin, return-spring finger, cam on the motor shaft, catch pin and hook tip](resources/Pictures/advanced-feedback-control-drone/launcher_latch_detail.png)
+
+### What it is made of
+
+![Launcher assembly, with each part labelled](resources/Pictures/advanced-feedback-control-drone/launcher_overview.png)
+
+| Part | What it does | Design notes |
+|---|---|---|
+| **Tilt bracket** | Holds the guide at the 10° launch angle | Two printed halves, cut back to triangular windows to save material. The windows have 55° sides, so they print without supports. |
+| **Guide** | Carries the rail, the band pegs, the latch and the motor | No longer than 200 mm, so it fits the printer. 20 spare M3 pilot holes for last-minute add-ons. |
+| **MGN12 rail + MGN12H carriage** | The straight, low-friction track for the sled | 300 mm rail. The sled uses the full length and slides past the front of the guide. |
+| **Sled** | Carries the plane and the band spools | Mounted on the carriage. Its nose clears the end stopper, so only the carriage is stopped. |
+| **Rubber bands + pegs** | Store the launch energy | 2 bands per side. The pegs are held by printed pins, so the number of bands and their stretch can be changed in minutes. |
+| **Latch** | Holds the sled until launch | Hook, cam and catch pin, with a printed spring finger instead of a metal spring. |
+| **Rail end stopper** | Stops the carriage at the end of the stroke | A sleeve over the rail tip, fixed with one M3 screw into a captive nut. |
+
+### How it mounts on the robot
+
+![Exploded view of the stack, from the Lite3 NUC up: spacers, tilt bracket, guide and rail, sled, plane](resources/Pictures/advanced-feedback-control-drone/launcher_exploded_stack.png)
+
+The course staff fitted every Lite3 with a printed NUC mount that has **four M3 standoffs** on top, 105 mm
+apart across the robot and 128 mm along it. The launcher uses those standoffs and nothing else, so it bolts on
+and off without touching the robot:
+
+1. **5 mm spacers** go on the four standoffs. Their 4 mm bore lets the M3 screw pass straight through.
+2. The **tilt bracket's** four tabs sit on the spacers. The tab holes are **slots, ±2 mm across the robot**,
+   because the standoffs on each robot are not in exactly the same place.
+3. The **guide** drops onto the bracket and is held by **three quick-release pins per side**, so the whole
+   launcher top (guide, rail, latch, motor, bands) lifts off in seconds.
+4. The **sled** rides on the carriage, and the **plane** sits on the sled.
+
+The same four screws also hold the electronics. The Pi/camera plate's ears sit on top of the two front tabs,
+and the transmitter tray's ear clips sit on the two rear tabs. Each of those screws is just longer, and the
+robot needs no new holes.
+
+![Side view: the 10° launch line, the camera just below the rail tip, and how the parts stack on the NUC](resources/Pictures/advanced-feedback-control-drone/launcher_side_elevation.png)
+
+### Band system
+
+![Close-up of the band system: printed peg pins and band hooks at the front, spools on the sled at the back](resources/Pictures/advanced-feedback-control-drone/launcher_bands_detail.png)
+
+The bands run from hook pins on two pegs at the front of the guide to spools on the sled. The bands only touch
+the guide and the sled, so the band system is one module that can be swapped without touching anything else.
+Three settings can be changed for each plane: how many bands, how far they stretch, and how long the stroke
+is. A heavier plane gets more bands, a lighter one fewer.
+
+### Electronics on the launcher
+
+![Electronics on the launcher: the Pi 5 with the AI HAT+, the camera on its bracket, the USB-PD power module, the DAC under the guide and the transmitter tray](resources/Pictures/advanced-feedback-control-drone/launcher_electronics_iso.png)
+
+All the electronics fit in the space around the launcher, and none of it gets in the way of the sled, the bands
+or the plane anywhere along the stroke. Fusion clash checks over the full 182 mm travel confirmed this.
+
+| Board | Where it sits | How it is held | Connects to |
+|---|---|---|---|
+| **Camera Module 3** (Arducam case) | Centred under the rail tip, facing forward | ¼"-20 screw in a slot on a separate bracket. Brackets for 0, 5, 10, 15 and 20° swap without reprinting the plate. | Pi 5 CSI port (about 100 mm ribbon) |
+| **Raspberry Pi 5 + AI HAT+** | On the robot's right side of the Pi/camera plate | M2.5 screws from below into the HAT standoffs | Camera, DAC (I²C), launcher (GPIO 26) |
+| **USB-PD power module** | In a 40 mm-deep pocket tray hung under the plate | Double-sided tape on a flat floor. Both ends stay open for the ports and the fan. | Its USB-C and USB-A outputs face the Pi |
+| **I²C DAC** | On a tongue of the plate, under the guide | Two M3 screws | Pi I²C, and the remote's stick inputs |
+| **RC transmitter** | Tray behind the NUC, on the rear standoffs | Zip ties through slots, plus ear clips | Its stick inputs come from the DAC, and it sends radio to the plane |
+
+<p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/launcher_electronics_top.png" alt="Top view of the electronics layout with the launcher hidden: camera at the front, Pi to the right, DAC under the guide, transmitter at the back" style="max-width: 560px; width: 100%;"></p>
+
+> [!NOTE]
+> **Design rules for every printed part.** Each part prints **without supports**, nothing is longer than the
+> 200 mm guide, and parts join with **pins wherever possible**, so any single part can be reprinted and
+> swapped overnight. The camera angle, the band set-up and the electronics trays are all separate parts for
+> the same reason.
 
 ## Electronics and wiring
 

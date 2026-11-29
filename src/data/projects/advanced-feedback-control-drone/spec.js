@@ -22,6 +22,8 @@ const PROJECT_advanced_feedback_control_drone = {
     "Detector accuracy": "Ball mAP50 0.99, plane mAP50 0.98 (held-out flights)",
     "Controller": "PD on camera heading error, 1 s window: one 30 ms tap per 10°",
     "Plane": "Unmodified white paper plane, no markers or paint",
+    "Launcher": "Rubber-band catapult on a 300 mm MGN12 rail at 10°, 182 mm stroke, cam-released latch",
+    "Mounting": "Bolts to the Lite3's 4 NUC-mount M3 standoffs; all parts printed support-free (Fusion 360 CAD)",
     "Result": "12 balloon hits, day and night"
   },
   contentFile: "src/data/projects/advanced-feedback-control-drone/content.md"
