@@ -207,6 +207,47 @@ or the plane anywhere along the stroke. Fusion clash checks over the full 182 mm
 > swapped overnight. The camera angle, the band set-up and the electronics trays are all separate parts for
 > the same reason.
 
+### As built
+
+The printed parts, the rail and the electronics, as they came off the bench and went onto the robot.
+
+![The launcher, Pi 5 and camera bolted to the back of the Lite3](resources/Pictures/advanced-feedback-control-drone/photo_lite3_mounted_front.jpg)
+
+<p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/photo_launcher_top.jpg" alt="The built launcher from above: latch motor at the back, rubber bands on both sides of the rail, the Pi 5 under the rail tip and the RC remote's board wired alongside" style="max-width: 460px; width: 100%;"></p>
+
+![The plane sitting on the sled, with the launcher on the bench](resources/Pictures/advanced-feedback-control-drone/photo_launcher_plane_loaded.jpg)
+
+![Front view: the camera in its case just below the rail tip, with the Pi 5 and AI HAT+ behind it](resources/Pictures/advanced-feedback-control-drone/photo_launcher_front_camera.jpg)
+
+<p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/photo_electronics_bench.jpg" alt="Electronics on the bench before the launcher went on: the Pi 5 with the AI HAT+ and camera on the printed plate, the DAC board, and the RC remote's board on flying leads" style="max-width: 460px; width: 100%;"></p>
+
+![Loading the plane onto the launcher on the Lite3](resources/Pictures/advanced-feedback-control-drone/photo_loading_plane.jpg)
+
+### Launch tests
+
+Phone clips of the launcher firing, first from a chair on the bench set-up and then from the robot.
+
+**From a chair, close up.** The launcher fires and the phone follows the plane down the hall towards the balloon.
+
+<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/advanced-feedback-control-drone/bench_launch_closeup.mp4#t=0.1" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+**From a chair, wide.** The same set-up seen from the side, with the laptop used to run the launch.
+
+<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/advanced-feedback-control-drone/bench_launch_wide.mp4#t=0.1" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+**From the Lite3.** The plane is launched from the robot's back.
+
+<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/advanced-feedback-control-drone/lite3_launch_phone.mp4#t=0.1" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
 ## Electronics and wiring
 
 The Pi "presses" the remote's two sticks with a **GP8413 DAC wired in place of the stick potentiometers**.
@@ -459,8 +500,8 @@ the balloon if it flew straight from now. That is the standard guidance error
 
 ## Training the plane and ball detector
 
-One **YOLOv8n** network (640×640, two classes: `plane` and `ball`), compiled to **INT8 for the Hailo-8**,
-runs in ~10–13 ms per frame. Off-the-shelf models couldn't do this job: YOLO-World found the white plane in 1 of
+One **YOLOv8n** network (640×640, two classes: `plane` and `ball`) runs on the Hailo-8
+in ~10–13 ms per frame. Off-the-shelf models couldn't do this job: YOLO-World found the white plane in 1 of
 16 frames.
 
 ### Three rounds, each fixing the last field test's failure
@@ -512,21 +553,6 @@ How it was trained:
 
 Each "image seen" is a different random variant (mosaic, scale and colour), so the network never sees the same
 picture twice. Every one of them goes back to **5,088 real frames**.
-
-### From PyTorch to the Hailo-8 (.hef)
-
-The Pi's CPU would need 100+ ms per YOLO frame, far too slow for a 60 fps loop. The **Hailo-8 AI HAT+** (26 TOPS)
-runs it in ~10–13 ms, but only as a compiled `.hef` file:
-
-1. **Export** the trained YOLOv8n from PyTorch to **ONNX** (Ultralytics, 640×640).
-2. **Parse** it with the Hailo Dataflow Compiler 3.33 and Model Zoo 2.17 (`hailomz compile yolov8n --hw-arch
-   hailo8 --classes 2`). The ONNX comes from a newer Ultralytics release than the Model Zoo expects, so the six
-   detection-head convolutions are named explicitly as end nodes.
-3. **Quantise to INT8** using about **320 letterboxed calibration frames** from the training set. Letterboxing
-   matters: squashing the 16:9 frame into 640×640 had dropped the ball's score from ~0.8 to ~0.5.
-4. **Compile** to a single-context `.hef` (4.5 MB) with non-maximum suppression on the chip.
-5. **Check and deploy.** Compare the quantised model with the PC model on the same frames, copy it to the Pi and
-   verify the md5. The Hailo and PC scores match.
 
 ### How I checked it was right
 
@@ -607,7 +633,7 @@ Every setting was tuned from a specific flight, not guessed:
 | Date (Nov 2026) | What happened |
 |---|---|
 | **22** | First launch from the dog, filmed on a phone. A 7-minute phone video of hand throws gives 5 plane flights to train **YOLO v1**. I design the **LQR + Kalman** guidance and the frame-difference tracker, and test both in simulation and on PC replays. |
-| **23–24** | The remote won't respond to the DAC: the throttle input turns out to be **floating**, and it is rewired. The model is compiled to `.hef` and runs on the Hailo. On the Pi camera, v1 finds the ball (98 % of frames) but **never the plane in flight**, so the tracker leads. |
+| **23–24** | The remote won't respond to the DAC: the throttle input turns out to be **floating**, and it is rewired. On the Pi camera, v1 finds the ball (98 % of frames) but **never the plane in flight**, so the tracker leads. |
 | **24, evening** | The first Pi-camera launches show the plane is visible for only **0.1–0.3 s**. The LQR's assumption is dead, so I rewrite the guidance as **window steering**. |
 | **24, night** | First guided flights. Three misses in 15 minutes each fix one setting (below). **First hit at 23:36 (F018)**, then 4 more that night. |
 | **25, day** | Daylight breaks things: the ball scores only 0.1–0.5, and motor vibration opens the window early. Same-day fixes: a robust aim (weak ball detections count only if the same box returns in 10 of 90 frames), a stricter kick detector, and the "boxes must shrink" rule. **4 daylight hits**, still on v1. That afternoon the day's footage trains **YOLO v2**. |
@@ -719,7 +745,7 @@ plots underneath. As noted above, the boxes and taps are reconstructed from the 
 ## Tech stack
 
 - **Hardware:** Raspberry Pi 5, Hailo-8 AI HAT+, Pi Camera Module 3, GP8413 I²C DAC, Deep Robotics Lite3, RC paper-plane kit
-- **Software:** Python, OpenCV, Picamera2, Ultralytics YOLOv8, Hailo Dataflow Compiler, NumPy, gpiozero, smbus2
+- **Software:** Python, OpenCV, Picamera2, Ultralytics YOLOv8, NumPy, gpiozero, smbus2
 - **Design:** Fusion 360 (launcher and mount), state-space LQR/Kalman design and simulation, PD tap controller
 
 ## What I learned
