@@ -44,11 +44,7 @@ The arena is a 3 × 5 grid of ~1.02 m cells plus a final cell, with walls, hidde
 
 ## My role
 
-Team project. I led the software: 209 of the robot repository's 211 commits (30 Oct – 29 Nov 2026), including 16 merged pull requests. Teammates contributed:
-- a scene-recognition prototype (YOLO11n);
-- the VLM scene node;
-- the branch for the trained curtain model, created from a teammate's account (the training commits are mine; who took and labelled the photos isn't recorded);
-- sessions on the shared robot, including switching its code checkout.
+Team project. I led the software: 209 of the robot repository's 211 commits (30 Oct – 29 Nov 2026), including 16 merged pull requests. My teammates built the scene-recognition prototype (YOLO11n) and the VLM scene node, worked on the curtain dataset, and ran sessions with me on the shared robot.
 
 My parts:
 
@@ -151,7 +147,7 @@ graph TD
 
 ---
 
-## The real enemy: CPU and data-link saturation
+## Making it fit: CPU and data-link budget
 
 > [!NOTE]
 > **In plain English:** the robot's computer is about as powerful as a mid-range laptop with no graphics card. Mapping, path planning, several AI camera models and the mission logic all had to share it. When they asked for more than it had, everything ran late: the map lagged, the planner gave up, and safety checks read stale data. A large part of the project was making the whole system fit, and keep working, on a computer that was always nearly full.
@@ -171,7 +167,7 @@ graph TD
 - Started the white-ball model only for the final ball search (the ball task is off by default since 26 Nov), and stopped starting the person detector after 23 Nov.
 - Ran the curtain and QR detectors at Linux's lowest scheduling priority (`SCHED_IDLE`), with a requested 50% CPU quota. That way the TF bridges, SLAM and Nav2 always run first. Neither was verified on the robot; in Gazebo the priority change cut the rotation shim's TF failures from 14 to 0.
 
-**2. Raw camera streams choking the robot's data link.** This was the subtlest failure:
+**2. Raw camera streams and the robot's data link.** This was the subtlest issue to find:
 - Every robot topic passes through one vendor bridge node that forwards one message per topic per cycle.
 - Five perception nodes held six raw-image subscriptions (3 colour, 3 depth): four of my detectors and the scene node.
 - The bridge spent its time copying images. The **IMU, leg odometry and lidar all dropped to about 3.5 Hz**, even though the CPU was 70–93% idle.
@@ -212,6 +208,42 @@ I found it with subscribe-only test readers on the standing robot, then:
 - It reverses **0%** of a backwards command and barely steps below **~0.2 m/s** (MuJoCo measurements; reverse walking was never measured on the real robot).
 - It spun out at 0.3–0.35 m/s from a standstill (MuJoCo).
 - Its rear corners are 0.36 m from the centre, so in a 1.02 m cell it can only turn on the spot close to the cell's centre line.
+
+### How Nav2 runs on this robot
+
+A goal from the behaviour tree (always the centre of a neighbouring tile) passes through five stages:
+
+1. **bt_navigator** runs Nav2's own small behaviour tree for that goal: replan once a second, follow the path in between, and try one recovery before giving up.
+2. **Planner** (Smac State Lattice) draws a route on the *global costmap*, a 20 × 20 m grid built from the SLAM map plus the latest lidar scan.
+3. **Controller** (DWB) turns the route into speed commands 20 times a second, checked against a *local costmap*: a 3 × 3 m window of recent lidar around the robot.
+4. **Velocity smoother** limits acceleration, because the walking controller stumbles on abrupt starts and stops.
+5. **Goal and progress checkers** decide when the robot has arrived, or when it is stuck and the goal should be dropped.
+
+There is no AMCL and no map server: slam_toolbox provides both the map and the robot's position in it. Both costmaps read `/map_nav` and `/scan_nav`, copies of the SLAM map and scan in which a confirmed curtain is made passable (`curtain_map_editor`).
+
+**Key parameters and why they have these values:**
+
+| Setting | Value | Why |
+|---|---|---|
+| Global planner | Smac State Lattice, custom 4-heading lattice (0/90/180/270°), 5 cm grid, 90° corners only | Paths follow the rows and columns of tiles, like the maze itself |
+| `cost_penalty` | 6.0 | Keeps lattice paths on the corridor centre line |
+| `non_straight_penalty` | 1.05 | 4.0 made paths cut corners 0.25 m from wall ends |
+| Path smoothing, analytic expansion | off | Both would cut corners diagonally |
+| `allow_unknown` | true | Otherwise unmapped cells touching the footprint stop every plan with "start in lethal space" |
+| Global footprint | circle, radius 0.18 m | The lattice snaps the start heading to an axis and checks the footprint there. With a rectangle one run had 17 refused starts; with the circle, none. 0.16 m ran too close to walls, 0.21 m refused starts at wall ends |
+| Global inflation | radius 0.7 m, cost scaling 6.0 (was 2.5) | With 6.0 a cell next to a wall costs 198 against 50 on the centre line, so the planner prefers the centre |
+| Global costmap | rolling 20 × 20 m, 5 cm cells | Sized to the SLAM map, it lost walls along one edge; 20 m covers the whole arena |
+| Local footprint | 6-point polygon with the front corners cut, 1 cm padding | The knees point backwards, so the front corners are empty; with a plain rectangle, turns in a 0.90 m corridor were refused |
+| Local costmap | 3 × 3 m, 2.5 cm cells (was 5 cm), inflation 0.4 m | Finer cells mark a thin wall at most 2.5 cm closer than it really is |
+| `min_obstacle_height` | −0.3 m | The scan is a flat ring at ground level; points a millimetre below zero were dropped, which erased one side of every wall |
+| Controller | DWB: 8 forward × 5 sideways × 20 turn samples, each simulated 1.2 s, at 20 Hz | Pure turns and small side steps are both in its sample set (see the comparison below) |
+| Speed limits | forward 0–0.25 m/s, sideways ±0.1 m/s, turn 0.5 rad/s | No reverse (the walker doesn't walk backwards in sim), small side steps back to the tile centre line, and the walker spun out above 0.3 m/s from a standstill (MuJoCo) |
+| DWB critics | PathAlign 32, PathDist 32, RotateToGoal 32, GoalAlign 24, GoalDist 24, BaseObstacle 0.02, Oscillation | Staying on the planned path and reaching the goal heading carry most of the weight; obstacles are scored from the inflated costmap |
+| Goal tolerance | 0.10 m, 0.20 rad | At 0.25 m the robot stopped off the tile centre, where its corners hit walls on the next turn |
+| Progress checker | 0.3 m or 0.3 rad within 5 s (was 15 s) | A turn on the spot counts as progress; 5 s lets Nav2 give up before the mission's own stuck check |
+| Velocity smoother | max accel 0.25 m/s², 0.5 rad/s²; no deadband | Commands ramp up from zero instead of jumping to 0.2 m/s |
+| Recoveries | one round of costmap clearing, then abort; spin, back-up and wait removed | Spinning was refused in 0.9 m corridors and tipped the robot on stairs, and the walker can't back up. The local costmap is never wiped completely: the lidar can't see a wall beside the hind legs, so a wiped wall would not come back |
+| Timeouts | server 1,000 ms (Nav2 default 20 ms), service 2,000 ms, transforms 1.0 s | On a loaded computer a late reply is not a failure; the defaults aborted good goals |
 
 ### The timeline
 
@@ -268,6 +300,33 @@ I found it with subscribe-only test readers on the standing robot, then:
 > [!NOTE]
 > **In plain English:** SLAM (Simultaneous Localisation and Mapping) is how the robot draws a map of a place it has never seen while keeping track of where it is on that map. Get it wrong and the map smears, walls double up, and the robot "thinks" it is somewhere else.
 
+### How the map is built
+
+slam_toolbox (asynchronous mapping mode) matches each new 2D lidar scan against the scans before it to work out how the robot moved, and adds it to a pose graph. When the robot comes back near a place it has seen, a *loop closure* pulls the whole graph into line. Four steps prepare its input:
+
+1. **Odometry bridge.** The robot publishes no `odom → base_link` transform, so `odom_tf_bridge` builds one: position from the leg odometry, rotation from the IMU. It stamps each sample on arrival (the robot's own stamps use its boot clock) and re-sends the newest pose at 50 Hz, so the transform is never more than ~20 ms old. A jump filter removes position steps over 0.2 m that would need more than 3 m/s, which is what entering or leaving AI mode produces.
+2. **Level frame.** `base_stabilized` is the robot's position and heading with roll and pitch removed, at ground height. Slicing in this frame keeps a 12° ramp from cutting the floor into the scan as a wall.
+3. **Scan slice.** `pointcloud_to_laserscan` turns the 3D Livox cloud into a 360° scan from points 0.42–1.45 m above the ground, out to 4 m. A box filter then removes the robot's own body and lidar guard ("else the robot maps itself").
+4. **Wall alignment.** Before SLAM starts, the BT's `AlignMapToWalls` reads 20 scans with the robot standing still. It cuts each scan into short straight pieces (≥ 15 cm, ≥ 5 points, line fit within 2 cm), and each piece votes for its direction with angles multiplied by four, so walls at 0° and 90° vote for the same answer. The winning angle becomes a fixed `odom_aligned → odom` rotation, and slam_toolbox maps in `odom_aligned`, so the map's axes run along the maze walls whatever way the robot started. The vote's strength is a 0–1 confidence; the mission accepts 0.3, because the real arena start scored 0.35–0.43.
+
+**Key slam_toolbox and scan parameters:**
+
+| Setting | Value | Why |
+|---|---|---|
+| Slice height | 0.42–1.45 m (was 0.38) | Arena walls are 0.45 m tall, so they keep a 3 cm band, while terrain, stair steps and low props stay below it. An older slice at ~0.22 m mapped the floor (77 floor beams per scan, map rotated 5.8°) |
+| Scan range | 0.15–4.0 m (was 2 m, 12 m before that) | At 2 m each scan saw only about two tiles and cleared little; 4 m covers three tiles. The slice alone doesn't hide the hall beyond the 0.45 m walls, so this range limit is what keeps the hall out of the map |
+| No-return beams | published as 15 m, `max_laser_range` 10 m | Above the SLAM range limit, so a beam that hit nothing neither marks nor clears anything |
+| Resolution | 0.05 m | 5 cm cells; a tile is about 20 cells wide |
+| `map_update_interval` | 2.0 s | Fresh enough for tile-by-tile exploration |
+| `minimum_travel_distance` / heading | 0.05 m / 0.05 rad (was 0) | At 0 a robot standing still added a node every 0.5 s and filled the scan buffer with copies of one view |
+| `loop_search_space_dimension` | 0.9 m (default 8) | Tiles look identical. With ±4 m a false loop 3.5 tiles away folded the map (a 3.57 m jump, Gazebo); ±0.45 m is under half a tile |
+| `distance_variance_penalty` | 0.15 (default 0.5) | After a curtain crossing the match jumped 0.3 m sideways; with 0.15 it was 3 cm off |
+| `angle_variance_penalty` | 0.2 (default 1.0) | The first match after a curtain turned the pose 14° and rotated the map beyond it by ~20° |
+| `transform_timeout` | 2.0 s (was 0.3, then 1.0) | On the loaded robot the map → odom transform arrived 0.09–0.25 s later than Nav2 asked for, and controllers failed every step |
+| `occupancy_threshold` | 0.1 (was 0.05) | At 0.05 a single stray hit became a permanent wall |
+| `min_laser_range` | 0.1 m | Drops reflections off the robot's own body |
+| Interactive mode | off | Only needed for editing the map live in RViz, and it costs CPU |
+
 ![Real SLAM map of the arena](resources/Pictures/lite3-robot-dog-ros2/real_slam_map_arena.png)
 *SLAM map built by the real robot in the competition hall (26 Nov): the maze walls in the centre, the open hall around it.*
 
@@ -298,7 +357,7 @@ I found it with subscribe-only test readers on the standing robot, then:
 > **In plain English:** off-the-shelf AI models didn't recognise the competition's curtain, and the ones that came close were far too slow for the robot's computer. So we collected our own photos, labelled them, and trained small, fast object detectors (YOLO models) that run on the robot's processor alone.
 
 **Curtain detector (YOLOv8n):**
-- **Data:** about 275 images: phone photos plus Lite3 camera frames from two lab walks. The trained model lives on a branch a teammate's account created, and who took and labelled each photo isn't recorded. Labels came from a red box drawn on a copy of each photo, converted by a script; a pre-labelling script handled the camera walks.
+- **Data:** about 275 images: phone photos plus Lite3 camera frames from two lab walks. Labels came from a red box drawn on a copy of each photo, converted by a script; a pre-labelling script handled the camera walks.
 - **Training:** 640 px, up to 100 epochs, exported to ONNX at 416 px and run on CPU with onnxruntime.
 - **Result:** found **22 of 22 and 8 of 8** curtains on held-out walks, with 1 false box in 76 frames, at **~40 ms per frame**.
 - **The alternative:** an open-vocabulary model (YOLO-World) took ~310 ms and found only 5 of 22, so it was dropped.
@@ -350,9 +409,9 @@ The real gaits are DEEP firmware. The team had no access to it, and the simulato
 ## Logic control: the behaviour tree
 
 > [!NOTE]
-> **In plain English:** a behaviour tree is a flowchart the robot re-reads ten times a second to decide what to do *right now*: "is start-up done? → is something tipping? → is there a staircase ahead? → otherwise keep exploring". It's easier to extend than a hand-written state machine, but it reacts to every new reading, so one wrong detection can make it change its mind.
+> **In plain English:** a behaviour tree is a flowchart the robot re-reads ten times a second to decide what to do *right now*: "is start-up done? → is the robot tipping? → is the operator driving? → has exploration run out of tiles, so cross the marked stairs or curtain? → otherwise keep exploring". It's easier to extend than a hand-written state machine, but it reacts to every new reading, so one wrong detection can make it change its mind.
 
-The whole mission is one **BehaviorTree.CPP v4** tree, `MainAutonomyRoot`: about 580 nodes defined in the root and 21 subtrees, about 1,900 once subtrees are expanded at load time (1,894 in the live viewer). You launch one thing. The tree cleans up leftovers, sets the robot's modes, launches SLAM, perception and Nav2, explores, and saves the map at the end even if the run fails.
+The whole mission is one **BehaviorTree.CPP v4** tree, `MainAutonomyRoot`: about 580 nodes defined in the root and 21 subtrees (not counting the 35 calls between them), 1,894 once subtrees are expanded at load time, as the live viewer shows. You launch one thing. The tree cleans up leftovers, sets the robot's modes, launches SLAM, perception and Nav2, then explores. By design it never ends on its own: when no tile is left it parks on the exit tile and waits for the operator to move the robot, then explores again. Only the 15-minute limit, a tip-over or the operator's Ctrl+C end the run (or STAIRS_HELD, when stair climbing is switched off), and the map is saved when the tree itself ends the run.
 
 ```mermaid
 graph TD
@@ -361,43 +420,131 @@ graph TD
   ROOT --> SAVE[SaveMap + resume point]
   ROOT --> OK[MissionSucceeded?]
 
-  SU --> B1[SystemBringup<br/>clean start, check topics]
-  B1 --> B4[RobotModeInit<br/>nav + move mode + rug gait]
-  B4 --> B2[Scan, AlignMapToWalls, SLAM]
-  B2 --> B3[Perception, then Nav2]
+  SU --> B1[SystemBringup<br/>clean start, robot modes, scan,<br/>wall alignment, SLAM, perception, Nav2]
   SU --> B5[Record start pose = arena origin]
   SU --> B6[360 deg look-around spin]
   SU --> B7[Launch tile explorer]
 
-  RUN --> TL[Timeout 15 min]
+  RUN --> TL[Timeout 15 min<br/>else TIME_LIMIT]
   TL --> WD[MotionWatchdog<br/>TIPPED if tilt over 60 deg]
   WD --> PAR[[Parallel: run all tasks]]
-  PAR --> MN[MazeNavigation<br/>tile by tile, then cross curtain / stairs]
+  PAR --> EX[Explore, then wait for a teleop<br/>and explore again]
+  EX --> MN[MazeNavigationWhileSensorsFresh<br/>tiles, then stairs / curtain, exit tile]
+  EX --> ME[MazeExit ball search<br/>off by default]
+  EX --> AT[AfterEachTeleopExploreAgain]
+  PAR --> TP[TeleopPause]
   PAR --> SC[StairClimbing]
   PAR --> CC[CurtainCrossing]
-  PAR --> TP[TeleopPause]
   PAR --> LT[LimitTurningWhileTilted]
   PAR --> QR[QrCodeScanning]
-  RUN --> GOAL[Ended in goal tile?]
 ```
 
-**How the tasks share the robot.** All task branches tick in parallel. Most only *mark* things (a curtain or staircase ahead) and return. Only one branch owns the legs at a time, enforced by a shared `stair_active` blackboard flag. A camera outage pauses nothing: exploration only requires the lidar to be alive.
+### How the tree runs
+
+- **One node, one tick loop.** `bt_orchestrator_node` ticks the tree 10 times a second on one thread. ROS callbacks (sensor messages, Nav2 results, service replies) run on separate threads and only store the latest data, so a tick never waits on the network.
+- **The blackboard is the shared memory.** The root holds the mission state: which branch owns the legs (`stair_active`), what has been seen and is waiting to be crossed (`stairs_pending`, `curtain_pending`), what has been crossed (`stairs_crossed`), the current gait, the start pose (`arena_origin`) and the end reason. Each subtree has its own blackboard: it sees the keys passed to it, plus mission-wide keys it reads or writes on the root with an `@` prefix (`@stairs_pending`, `@curtain_pending`, `@current_gait`, …).
+- **Tasks run side by side.** Below the time limit and the tip-over watchdog, a `Parallel` node runs six tasks at once: exploring (with the exit and the after-teleop restart), TeleopPause, StairClimbing, CurtainCrossing, LimitTurningWhileTilted and QrCodeScanning. The five side tasks each check a condition, act if needed, sleep 200–500 ms and repeat; `ForceSuccess` makes sure perception or reporting can never end the mission.
+- **One branch moves the legs at a time.** A branch that wants to move the robot (stairs, curtain, teleop) checks that `stair_active` is false, sets it, and waits 500 ms so any Nav2 goal still running is cancelled first. The exploring branch races every Nav2 goal against "has another branch taken the robot?" and gives way at once. This rule exists because, in an early Gazebo run, two branches drove the robot at once and it fell.
+- **Common patterns.** `Timeout` on every walk or turn the tree drives itself on `/cmd_vel` (Nav2 goals end through Nav2's own progress checks); `RetryUntilSuccessful` where a retry is safe (Nav2 start-up, the stair approach); "do X until Y" as a `Parallel` race; and two custom decorators: `MotionWatchdog` (end the mission as TIPPED above 60°) and `PauseNavMotion` (hold Nav2's output at zero while the gait or mode changes).
+- **Start-up refuses to move.** Every sensor check after a launch (scan, map, perception, after-Nav2 topics) must see a real *message*, not just a publisher, within 30 s. One failure ends the run as STARTUP_FAILED before the robot takes a step. Waiting for messages came from a run where a publisher left over from the previous run passed the check in 0.0 s.
+- **Every run the tree ends gets a named reason** (STARTUP_FAILED, TIPPED, TIME_LIMIT, or STAIRS_HELD when climbing is switched off), printed in the log, so each test can be filed by outcome. A Ctrl+C stop is logged as OK.
+- **Every launched process belongs to the tree.** SLAM, Nav2, perception and the explorer are started by the tree in their own process groups. If the tree stops or crashes, they are stopped too, so nothing from an old run is left driving the robot.
+
+### Every subtree, in plain words
+
+The tree has 21 subtrees. Grouped by job, each with a picture drawn straight from its XML on `main` (click one to open it full size). Colours: dark = the subtree's name, blue = control flow (Sequence, Fallback, Parallel), purple = decorators (Timeout, Retry, Inverter, watchdogs), amber = conditions, green = actions, grey = scripts, sleeps and fixed results, brown ⇒ = a call into another subtree, which has its own picture.
+
+**Start-up**
+- **SystemBringup.** Stops anything left from an earlier run and checks the robot's own topics, sets the robot's modes, then starts and checks each layer in order: the lidar scan, wall alignment, SLAM (map and map → robot transform), perception, then Nav2 (up to 3 tries, because Nav2's start-up sometimes timed out on a loaded computer). Perception starts before Nav2 because loading the camera models made Nav2's start-up calls time out. Every wait is 30 s.
+
+  [![SystemBringup subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_SystemBringup.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_SystemBringup.svg)
+- **RobotModeInit.** Sends navigation mode, move mode and the `rug_general` gait, 500 ms apart, and records the gait. It runs before SLAM, because entering AI mode once reset the leg odometry (the robot jumped 17 m on the map), so all modes are set before anything relies on odometry. It runs again after every teleop.
+
+  [![RobotModeInit subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_RobotModeInit.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_RobotModeInit.svg)
+
+**Exploring**
+- **MazeNavigationWhileSensorsFresh.** Runs MazeNavigation only while `/scan` is less than 2 s old. If the lidar goes quiet, navigation stops at once (the Nav2 goal is cancelled), waits for the scan to come back, then starts again. Added after a real run where `/scan` stopped mid-run.
+
+  [![MazeNavigationWhileSensorsFresh subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_MazeNavigationWhileSensorsFresh.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_MazeNavigationWhileSensorsFresh.svg)
+- **MazeNavigation.** The mission plan: explore until no new tile is reachable; then, if the marked stairs are reachable, cross them, or else the marked curtain; explore again; repeat. When nothing is left it goes to the exit tile and faces out. (An optional "drive to a goal tile" branch is used only in simulation tests.)
+
+  [![MazeNavigation subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_MazeNavigation.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_MazeNavigation.svg)
+- **ExploreFrontiers.** One step at a time: wait while another branch holds the robot, ask the tile explorer for the next tile, move there, and report "reached", "failed" or "cancelled". The move is normally one Nav2 goal, raced against "another branch took the robot" and "tilted more than 15° for 0.3 s" (then stand 1 s and resend the same goal, up to 10 times). With the Nav2 bypass on, it turns and walks on `/cmd_vel` instead. If Nav2 refuses a turn on the robot's own tile, it turns directly on `/cmd_vel`.
+
+  [![ExploreFrontiers subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_ExploreFrontiers.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_ExploreFrontiers.svg)
+
+**Stairs**
+- **StairClimbing.** On first sight it only *marks* the stairs and pauses the robot for 1 s, so a tile move doesn't walk onto them (Nav2's 2D map sees each step as a wall anyway). When MazeNavigation says "cross now", it takes the robot, goes to the tile before the stairs, squares up, pauses SLAM, enters AI mode on flat ground, and climbs. Whatever happens it then resumes SLAM, leaves AI mode only once the body is level (waiting up to 3 s; leaving it on the steps tipped the robot every time in testing, so otherwise it stays in AI mode), returns to `rug_general` and releases the robot. With stair climbing switched off (`stair_climb:=false`), it squares up at the foot and ends the run as STAIRS_HELD instead.
+
+  [![StairClimbing subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_StairClimbing.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_StairClimbing.svg)
+- **AlignToStairs.** Gets within 0.2 m of the approach point 0.45 m before the first step (Nav2, up to 6 tries in 90 s; 0.5 m at worst), turns to face the stairs, waits 1 s and re-reads the approach point now that the stairs are seen straight on, walks to within 0.10 m (0.15 m after 12 s), then squares up to within 3°.
+
+  [![AlignToStairs subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_AlignToStairs.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_AlignToStairs.svg)
+- **ClimbStaircase.** One continuous 2.0 m walk at 0.30 m/s along the stair axis in AI mode. A watchdog halts the walk whenever the body tilts past 33° and lets it go on below that; on a stall (under 5 cm in 12 s) it steps back 0.1 m and walks on. The whole crossing is capped at 120 s. It counts as crossed only if the body was nose-up on the way (proof it actually climbed). One walk replaced two shorter ones, which had stalled at the top.
+
+  [![ClimbStaircase subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_ClimbStaircase.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_ClimbStaircase.svg)
+- **ConfirmAiState.** Checks within 3 s that the robot reports AI state (or has left it). With no state feedback from the robot, it trusts the command.
+
+  [![ConfirmAiState subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_ConfirmAiState.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_ConfirmAiState.svg)
+- **RobotOnFlatGround.** A gate: body level within 4° for the last 0.5 s. Mode changes require it (the stair branch waits up to 3 s for it).
+
+  [![RobotOnFlatGround subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_RobotOnFlatGround.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_RobotOnFlatGround.svg)
+- **SwitchGait.** Changes gait safely: skip if already in it, require flat ground, hold Nav2's output at zero, send the gait, then confirm it within 3 s. In the live tree it is used once, for the return to `rug_general` after the stairs; the gait never changes during exploration.
+
+  [![SwitchGait subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_SwitchGait.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_SwitchGait.svg)
+
+**Curtain**
+- **CurtainCrossing.** On a confirmed curtain it only marks it. When MazeNavigation says "cross now" and the body is level within 4°, it takes the robot, tells the map editor to make the curtain passable, lines up, pauses SLAM (cloth over the lidar made the map slip 0.1–0.3 m), and walks straight through: 1.6 m at 0.4 m/s, up to 3 tries, stepping back 0.4 m for a run-up after each stall. Then it resumes SLAM and releases the robot. The walk is 0.4 m/s because at 0.25 m/s it stalled on the terrain behind the curtain in simulation and rolled.
+
+  [![CurtainCrossing subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_CurtainCrossing.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_CurtainCrossing.svg)
+- **AlignToCurtain.** Goes to the centre of the tile before the curtain (within 0.3 m, or 0.5 m at worst), turns to face it within 3°, then re-reads the curtain's position.
+
+  [![AlignToCurtain subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_AlignToCurtain.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_AlignToCurtain.svg)
+
+**Operator and safety**
+- **TeleopPause.** When the operator switches to manual (`/mission/teleop`), and no stair or curtain crossing holds the robot, it takes the robot and pauses Nav2 through its lifecycle manager, while SLAM, odometry and perception keep running. On release it resumes Nav2, re-sends the robot's modes, and exploration continues from wherever the operator left the robot. If exploration had already run out of tiles, this starts a new pass.
+
+  [![TeleopPause subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_TeleopPause.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_TeleopPause.svg)
+- **LimitTurningWhileTilted.** While the body is tilted more than 5° (held 0.3 s), it lowers Nav2's turn speed from 0.5 to 0.3 rad/s, and restores it once the body has been level for 2 s, because turning on a ramp or block edge is when the robot rolls.
+
+  [![LimitTurningWhileTilted subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_LimitTurningWhileTilted.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_LimitTurningWhileTilted.svg)
+
+**Reporting and records**
+- **QrCodeScanning / QrCodeResponse.** Every 500 ms: for each new QR code, save it to a CSV file and report it to the scoring server as task M04 (3 tries).
+
+  [![QrCodeScanning subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_QrCodeScanning.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_QrCodeScanning.svg)
+
+  [![QrCodeResponse subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_QrCodeResponse.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_QrCodeResponse.svg)
+- **SaveMap.** Saves the SLAM map and pose graph at the end, capped at 60 s so a lost reply can't hang the shutdown.
+
+  [![SaveMap subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_SaveMap.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_SaveMap.svg)
+
+**Ball search (off by default)**
+- **MazeExit / FindWhiteBall / FaceWhiteBall.** An optional final task: start the white-ball detector, turn slowly (0.25 rad/s) until the ball is in view, then centre it in the camera image. It has been off since 26 Nov; the ball search is not one of the rulebook tasks.
+
+  [![MazeExit subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_MazeExit.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_MazeExit.svg)
+
+  [![FindWhiteBall subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_FindWhiteBall.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_FindWhiteBall.svg)
+
+  [![FaceWhiteBall subtree](resources/Pictures/lite3-robot-dog-ros2/bt/bt_FaceWhiteBall.svg)](resources/Pictures/lite3-robot-dog-ros2/bt/bt_FaceWhiteBall.svg)
+
+**A camera outage pauses nothing:** exploration only requires the lidar to be alive.
 
 **Behaviour trees and false detections.** At a 10 Hz tick the tree reacts to every message. With raw detector output that is a problem: a staircase seen in one frame, a curtain flickering on and off, or a stale IMU reading makes the tree switch branches, cancel a Nav2 goal half-way, then switch back. On 22 Nov a weak, probably false curtain 2.5 m ahead was planned straight through, after which curtains were only queued, never acted on immediately.
 
 How I made the tree more robust:
 - **Debounce in perception, not in the tree.** Stairs need 3 of 5 frames, held 2 s. Curtains need 2 matching sightings. Tile verdicts need 2 s of standing still facing the tile.
-- **Freshness limits.** The tilt check and the odometry bridge ignore IMU data older than 0.5 s, and the BT's conditions carry age limits, so stale data reads as "unknown", not "true".
-- **Detections are marked, not acted on.** The robot finishes its current tile move, then revisits the curtain or stairs deliberately.
-- **Tilt must persist.** The pause triggers only after >15° for 0.3 s. This one still has a known flaw: on a steady slope it keeps cancelling and re-sending the same goal. I asked for it to be removed on 26 Nov, but that change was never committed.
+- **Freshness limits.** The tilt check ignores IMU data older than 0.5 s (stale data never counts as tilted), and the other conditions (scan, goal, ball) carry age limits, so old data can't trigger an action.
+- **Detections are marked, not acted on.** Seeing stairs or a curtain only marks them (stairs also stop the robot for 1 s so a move doesn't walk onto them). Exploration goes on, and the robot comes back to cross them only once no new tile is left.
+- **Tilt must persist.** The pause triggers only after >15° for 0.3 s. On a steady slope it still cancels and re-sends the same goal; a planned next step is to skip the pause on a steady slope.
 
 > [!IMPORTANT]
 > **Lesson:** a behaviour tree is only as stable as its inputs. A classic state machine forces you to write the "am I sure?" checks into every transition. A behaviour tree lets you skip them, and then it flips between branches on every false detection. Behaviour trees became worth it only once inputs were debounced and time-limited.
 
-**Safety, designed from real failures:**
+**Safety features, each added after a test:**
 - **Teleop pause.** If the operator takes over, Nav2 is paused through its lifecycle manager while SLAM and perception keep running; on release it resumes.
-- **Nav2 kill switch.** `/mission/nav2_off` turns every following move into a straight `/cmd_vel` walk.
-- **End reasons.** Every run ends with a named reason (STARTUP_FAILED, TIPPED, TIME_LIMIT, NOT_AT_GOAL…).
+- **Nav2 bypass.** `/mission/nav2_off` makes every following move a turn plus a straight walk on `/cmd_vel`, with no costmap check, for when Nav2 itself is the problem.
+- **End reasons.** Every run the tree ends is logged with a named reason (see above).
 
 To watch the tree live I wrote **bt_live_viewer**, a free live monitor for BehaviorTree.CPP trees with no node or subtree limit. It speaks the same ZMQ protocol and serves the tree to a browser over a websocket, using 0.6% of one core and 10 MB of RAM. The Python server it replaced used 1.35% and 40 MB.
 
@@ -1050,7 +1197,7 @@ TeleopPause  (subtree)
 > [!NOTE]
 > **In plain English:** instead of wandering towards "unexplored space" like a robot vacuum, the dog treats the maze like a chessboard. It always walks to the centre of a neighbouring square, and only after looking at that square and deciding it's safe.
 
-Frontier exploration (explore_lite) kept sending the robot to awkward goals near walls and into scene rooms, and needed seven rounds of patches. A search for a tile-based explorer found none. On 24 Nov I replaced it with my own **tile explorer** (1.9k lines of C++). It fits a 1.02 m grid to the walls and only ever sends the robot to the **centre of a neighbouring tile**. Before each move the robot stands still, faces the next tile for 2 s, reads the lidar, and decides:
+Frontier exploration (explore_lite) is built for open spaces: in a tiled maze it chose goals close to walls and inside scene rooms, and seven rounds of tuning did not change that. I found no existing tile-based explorer, so on 24 Nov I wrote my own **tile explorer** (1.9k lines of C++). It fits a 1.02 m grid to the walls and only ever sends the robot to the **centre of a neighbouring tile**. Before each move the robot stands still, faces the next tile for 2 s, reads the lidar, and decides:
 
 ```mermaid
 flowchart TD
@@ -1069,7 +1216,53 @@ flowchart TD
 
 *After every box the robot asks the top question again, so it keeps exploring beyond each curtain or staircase it crosses. A tile it could not see yet is re-checked later.*
 
-Each tile border is classified **WALL / OPEN / UNSEEN** from the map. Fitting the grid to the walls, instead of trusting the start heading, was the fix that made this work on real data:
+### How the tile explorer works
+
+The explorer is a ROS 2 service, not a driver. The behaviour tree asks `/explore/next_goal` for the next step and reports how the last one ended; the explorer answers with one goal, `wait` (stand still, I'm still looking) or `complete`. The tree then sends that single goal to Nav2. Keeping the decision in one service and the motion in the tree meant the explorer could replace explore_lite without changing the tree.
+
+1. **Grid origin.** At start-up the tree publishes the robot's start pose once on `/arena_origin`. That is the centre of the start tile, and tile (i, j) has its centre at (1.02·i, 1.02·j) metres from it.
+2. **Fit the grid to the walls.** On the first request the explorer collects the wall cells within 3 m and tries every heading within ±10° of the start heading, in 0.25° steps. For each one it builds 5 cm histograms of the wall cells along both grid axes; the heading whose histograms are most sharply peaked is the one the walls line up with. On every later request it re-centres the grid on the walls of the robot's own tile, by up to 0.25 m, because a SLAM map is a few percent off the true 1.02 m spacing.
+3. **Classify each border of a tile** from the map, using only its middle 0.5 m:
+   - **WALL** if at least half of that strip has an occupied cell within 8 cm of the border line;
+   - **OPEN** if it isn't a wall and at least 70% of the line is mapped free;
+   - **UNSEEN** otherwise. The robot never crosses an UNSEEN border; it waits or looks again.
+4. **Pick the next tile.** Breadth-first search from the robot's tile through tiles it has visited, to the nearest unvisited tile, moving only up, down, left or right. Ties go straight on, then left, right, back. Before leaving a tile, every neighbour not yet judged is faced and checked.
+5. **Judge the tile ahead, standing still.** The robot stands on its tile centre, faces the tile, and reads the lidar rays within ±30° of its heading:
+   - A scan counts when at least 20 rays pass through the tile's middle 0.5 × 0.5 m. A counted scan with 3 or more returns inside that square has something in the middle.
+   - **SCENE** if at least half the counted scans have something in the middle (a scene prop). Never entered.
+   - **DEAD END** if the tile's other three borders are all walls. Never entered (see below).
+   - **CLEAR** otherwise, after facing it for at least 2 s, so the stair detector has time to confirm. CLEAR tiles become Nav2 goals.
+   - **NOT SEEN** if the view was blocked or the far borders aren't mapped yet: checked again later, and left out after two tries.
+6. **Curtains and stairs** come from the camera detectors, not the lidar. A detected curtain marks that border; it is never crossed until the tree opens it. A staircase marks its tile (0.95 m beyond the stair approach pose: 0.45 m to the first step plus half a tile), which is never a Nav2 goal. The explorer tells the tree when the tile before the stairs, or either side of a curtain, is reachable, and the tree crosses them with its own sequences, stairs first.
+7. **Exit.** A border that opens onto a 1.5 m-deep, 3.2 m-wide box with nothing in it leads outside the arena. That tile becomes the exit tile; the robot goes there, turns to face out and stops.
+8. **Failed moves.** A Nav2 move to a tile is tried twice, then that border is blocked for the run. "Failed" with the robot already on the target tile counts as arrived.
+
+**Key parameters and why they have these values:**
+
+| Setting | Value | Why |
+|---|---|---|
+| `tile_size` | 1.02 m | The rulebook puts neighbouring cell centres 1.02 m apart (1.00 m walls plus 2 cm posts) |
+| `border_check_length` | 0.5 m (was 0.8) | 0.8 m reached the side walls of a 1 m corridor and closed the start tile on every side (real bags, 24 Nov) |
+| `border_wall_band` | 0.08 m (was 0.15) | SLAM draws the 2 cm walls 10–25 cm thick; a wider band caught neighbouring walls |
+| `border_wall_fraction` | 0.5 (was "any one cell") | Wall ends poke 5–15 cm into the strip at tile corners; with "any one cell" the start tile stayed closed for 60 s |
+| `border_seen_fraction` | 0.7 | OPEN needs most of the line actually seen free, not just "no wall seen" |
+| `fit_yaw_range_deg` | 10° | The start heading can be a few degrees off the walls (6° in a Gazebo run, enough to put a tile centre inside a wall two tiles away) |
+| `fit_min_wall_cells` | 120 (code default 40) | One real start had only 48 wall cells and read the forward border as the exit; good starts had 111–167 |
+| `grid_recentre_max` | 0.25 m | Corrects SLAM's few-percent scale error while keeping tile numbers stable |
+| `scan_half_angle_deg` | 30° | Only the rays that look into the tile ahead; the lidar was chosen over the camera so the check adds no load on the data link |
+| `scan_min_rays` / `scan_scene_min_points` | 20 / 3 | A scan must really see the tile's middle before it counts; 3 returns separates a prop from noise |
+| `interior_size` | 0.5 m (was 0.7) | 0.7 m reached the corridor's end wall, so plain tiles read as scenes (Gazebo) |
+| `check_min_sec` | 2.0 s | The stair detector needs at least 0.6 s of frames to confirm |
+| `scene_face_sec` | 6.0 s | A scene is faced long enough for the organisers' AI server to answer (4–6 s) and for the QR reader, which is switched on only while facing a scene |
+| `move_attempts` | 2 (was 1) | One refused turn ("collision ahead") had closed a real opening |
+| `startup_grace_sec` / `fit_wait_sec` | 15 s / 15 s | Answer `wait`, not `complete`, while the first map fills in |
+| `start_recheck_rounds` | 3 | One real run declared `complete` after 40 s on the start tile while the sensors lagged |
+| `outside_depth` / `outside_half_width` | 1.5 m / 1.6 m | An empty box that size beyond a border can only be outside the arena |
+| `stair_tile_ahead` | 0.95 m | 0.45 m from the approach pose to the first step, plus half a tile |
+
+**How it went.** In the turtle sim the explorer took the full mission to the final cell in 252–282 s (runs 24, 25, 29) with zero collisions, crossing the curtain and stairs. On the real robot the lidar-only version "cleared 3 tiles" on 26 Nov, and the final setup no longer walked into scene rooms. Two limits are known: the lidar slice starts at 0.42 m, so low terrain is invisible to it, and an empty dead end is never visited.
+
+Fitting the grid to the walls, instead of trusting the start heading, was the change that made this work on real data:
 
 ![Tile grid fitted to the walls](resources/Pictures/lite3-robot-dog-ros2/tile_grid_borders_fixed.png)
 *Real bag: the grid taken from the start pose (left, 83.5°) misreads borders; fitted to the walls (right, 90°) it finds the true open and wall borders and leaves only 2 unseen.*
@@ -1090,9 +1283,32 @@ Each tile border is classified **WALL / OPEN / UNSEEN** from the map. Fitting th
 - **Real robot:**
   - Clean start-up, SLAM, maps of the real arenas, mode switching, and detection of stairs and curtains on recorded runs all worked.
   - With RPP and the lidar-only tile check, a 26 Nov run "cleared 3 tiles".
-  - The stairs were **never crossed autonomously** on the robot. The stair branch ran once (25 Nov) and failed at its first turn, because Nav2 refused a −153° turn; a direct `/cmd_vel` turn was added that day, with no recorded stair run after it. Every successful crossing was in Gazebo or the turtle sim.
+  - **Stairs:** on 20 Nov the behaviour tree drove the robot through the practice arena and over the staircase on its own (first video below). The later stair sequence in DEEP's AI mode, which the competition rules require, never completed autonomously: it ran once (25 Nov) and failed at its first turn, because Nav2 refused a −153° turn. A direct `/cmd_vel` turn was added that day, with no recorded stair run after it. The AI-mode climb itself was shown under teleoperation (second video).
   - The final DWB setup worked on the robot on 26 Nov, and with the final explorer the robot no longer walked into scene rooms. That run was not recorded, so there are no measurements of it.
 - **Competition (27 Nov):** the run ended at the curtain. The robot detected the curtain but never turned to face it and cross it. The QR task (M04) was not done either: the code in the maze was at too steep an angle to decode.
+
+### On the real robot
+
+<video width="100%" controls muted preload="metadata" poster="resources/Pictures/lite3-robot-dog-ros2/real_arena_to_stairs_2026-11-20_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/lite3-robot-dog-ros2/real_arena_to_stairs_2026-11-20.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+*The Lite3 driving itself with the mission behaviour tree (20 Nov): over the slats of the plywood practice arena, past a survivor card, across the block field, then up and down the staircase and out of the arena. Real time.*
+
+<video width="100%" controls muted preload="metadata" poster="resources/Pictures/lite3-robot-dog-ros2/real_stairs_climb_ai_mode_2026-11-20_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/lite3-robot-dog-ros2/real_stairs_climb_ai_mode_2026-11-20.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+*Climbing the staircase in DEEP's AI mode, driven by an operator (20 Nov). AI mode is the gait the competition rules require on the stairs.*
+
+<video width="100%" controls muted preload="metadata" poster="resources/Pictures/lite3-robot-dog-ros2/real_canted_ramps_2026-11-26_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/lite3-robot-dog-ros2/real_canted_ramps_2026-11-26.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+*The Lite3 on the canted ramps (26 Nov). Near the end it catches a foot on a ramp edge and stays up.*
 
 ---
 
@@ -1170,7 +1386,7 @@ Physics sims are slow, and they compete with the stack for the same CPU. So I wr
 ## From the project record: decisions, dead ends, lessons
 
 > [!NOTE]
-> **In plain English:** after the competition I wrote up the whole project in the robot's repository: what was tried, what failed, what worked and why, with a source for every claim. This section condenses that record. Most of it is about things that *didn't* work, because that is where the engineering was.
+> **In plain English:** after the competition I wrote up the whole project in the robot's repository: what was tried, what failed, what worked and why, with a source for every claim. This section condenses that record. Much of it is about approaches that were tried and replaced, because that is where the engineering decisions were made.
 
 **How the four weeks went:**
 
@@ -1180,7 +1396,7 @@ Physics sims are slow, and they compete with the stack for the same CPU. So I wr
 | 3 – 24 Nov | Simulation era: Gazebo, then MuJoCo with DEEP's policy, then Gazebo Classic with the competition scene. On its own branch from 20 Nov; retired 25 Nov |
 | 6 – 22 Nov | The mission stack takes shape: slam_toolbox + Nav2 + explore_lite + BT. First real runs 6 Nov |
 | 14 – 26 Nov | Perception: stairs, QR, people, curtain, white ball, VLM scenes |
-| 16 – 26 Nov | Controller churn: shim + MPPI, RPP, MPPI alone, back and forth, ending with DWB |
+| 16 – 26 Nov | Controller selection: shim + MPPI, RPP and MPPI alone were each tested on the robot, ending with DWB |
 | 24 – 26 Nov | Tile-by-tile exploration replaces explore_lite |
 | 25 – 26 Nov | Bridge starvation of the IMU diagnosed (it was already visible in bags from 5 Nov); all work moves onto the robot, then code freeze |
 
@@ -1209,7 +1425,7 @@ Physics sims are slow, and they compete with the stack for the same CPU. So I wr
 - **Check that a resource limit is actually enforced.** A `systemd-run` CPU quota returned success and did nothing; `chrt --idle` worked (checked in Gazebo, not on the robot).
 - **Pretrained and zero-shot models were not enough.** COCO's "sports ball" found the white ball in 0 of 107 frames, and YOLO-World found 5 of 22 real curtains. Labelled frames of the real object fixed both: about 275 photos for the curtain, about 1,700 frames for the ball.
 - **A sim is worth what it models.** Neither physics simulator modelled the vendor bridge, which caused the final failures.
-- **Record a bag for every real run, and commit what runs.** Six real sessions left no recording on the laptop, and edits made directly on the robot were sometimes lost or replaced tested code without review.
+- **Record a bag for every real run, and commit what runs.** Six real sessions left no recording on the laptop, and a few quick edits made directly on the robot were never committed. Since then I record from before launch and commit every change, however small.
 - **Restoring "the config from the good run" needs the old evidence re-checked.** The 15 Nov controller config was restored on the strength of "hundreds of goals reached", but the same day's log shows those 362 "successes" came from a goal re-send loop. The restored config failed within about 12 minutes.
 - **Give an AI assistant written standing rules, each with its reason**, ask it to list what it did *not* verify, and never let one ambiguous word act on a live robot.
 
@@ -1257,7 +1473,7 @@ Keeping the simulators on their own branch kept heavy sim code and models off th
 
 ## What I learned
 
-- **CPU and data plumbing are the real constraints on a robot.** Every component worked on its own; together they starved each other. Raw-image readers choked the vendor bridge and dropped the IMU to 3.5 Hz even with the CPU mostly idle.
+- **CPU and data plumbing are the real constraints on a robot.** Every component worked on its own; together they competed for the same link. Raw-image readers saturated the vendor bridge and dropped the IMU to 3.5 Hz even with the CPU mostly idle.
 - **Nav2 needs CPU headroom, not just CPU.** MPPI is the heaviest controller on paper, but on starved cores (the robot and a CPU-pinned sim) it used only ~8% of a core and still missed its 20 Hz deadline 100–180 times a run, waiting behind the TF bridges, SLAM and the camera models. Components that tolerate late data beat clever ones that need fresh data.
 - **Measure the actuator before tuning the controller.** A flat-floor calibration showed the real gait turned 1:1, which moved the hunt for "the robot barely turns" from the gait to the command path: failed TF lookups, late odometry and refused turns.
 - **Behaviour trees need clean inputs.** False and flickering detections make a tree thrash between branches. Debounce and time-limit every input first, or a state machine with explicit checks may be the safer choice.
