@@ -3,7 +3,7 @@ const PROJECT_advanced_feedback_control_drone = {
   title: "Advanced Feedback Control (Drone)",
   status: "completed",
   category: "Robotics",
-  tags: ["Control Systems", "Computer Vision", "Raspberry Pi", "YOLOv8", "Hailo-8", "Python", "LQR"],
+  tags: ["Control Systems", "Computer Vision", "Raspberry Pi", "YOLOv8", "Hailo-8", "Python", "PD Control"],
   thumbnail: "resources/Pictures/advanced-feedback-control-drone/photo_lite3_mounted_side.jpg",
   date: "2026",
   summary: "A camera on a robot dog watches a plain white paper plane after launch, and a PD controller steers it into a 2 m balloon 15 m away.",
@@ -21,7 +21,7 @@ const PROJECT_advanced_feedback_control_drone = {
     "Detector": "YOLOv8n, 2 classes (plane, ball), on the Hailo-8, ~10–13 ms/frame",
     "Detector accuracy": "Ball mAP50 0.99, plane mAP50 0.98 (held-out flights)",
     "Controller": "PD on camera heading error, 1 s window: one 30 ms tap per 10°",
-    "Plane": "Unmodified white paper plane, no markers or paint",
+    "Plane": "White paper plane, no markers or paint",
     "Launcher": "Rubber-band catapult on a 300 mm MGN12 rail at 10°, 182 mm stroke, cam-released latch",
     "Mounting": "Bolts to the Lite3's 4 NUC-mount M3 standoffs; all parts printed support-free (Fusion 360 CAD)",
     "Result": "12 balloon hits, day and night"
