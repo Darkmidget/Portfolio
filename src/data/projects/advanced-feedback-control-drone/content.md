@@ -269,18 +269,6 @@ Phone clips of the launcher firing, first from a chair on the bench set-up and t
   Your browser does not support the video tag.
 </video>
 
-**Night session, from the floor.** Two phone clips from the night of 24 Nov, with the phone on the floor facing the balloon.
-
-<video width="100%" controls preload="metadata" poster="resources/Pictures/advanced-feedback-control-drone/night_balloon_phone_01_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-  <source src="resources/Videos/advanced-feedback-control-drone/night_balloon_phone_01.mp4" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
-
-<video width="100%" controls preload="metadata" poster="resources/Pictures/advanced-feedback-control-drone/night_balloon_phone_02_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-  <source src="resources/Videos/advanced-feedback-control-drone/night_balloon_phone_02.mp4" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
-
 ## Electronics and wiring
 
 The Pi "presses" the remote's two sticks with a **GP8413 DAC wired in place of the stick potentiometers**.
