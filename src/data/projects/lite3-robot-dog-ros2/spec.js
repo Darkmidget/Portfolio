@@ -1,7 +1,7 @@
 const PROJECT_lite3_robot_dog_ros2 = {
   id: "lite3-robot-dog-ros2",
   title: "Lite3 Robot Dog: Autonomous ROS 2 Maze Mission",
-  status: "in-progress",
+  status: "completed",
   category: "Robotics",
   tags: ["ROS 2", "Nav2", "SLAM", "Behaviour Trees", "Quadruped", "YOLO", "CPU Optimisation", "C++", "Python", "MuJoCo", "Gazebo", "AI-Assisted Development"],
   thumbnail: "resources/Pictures/lite3-robot-dog-ros2/team_photo.jpg",
