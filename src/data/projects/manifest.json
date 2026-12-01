@@ -1,5 +1,6 @@
 {
   "projects": [
+    "advanced-feedback-control-drone/spec.js",
     "lite3-robot-dog-ros2/spec.js",
     "delivery-robot/spec.js",
     "portfolio-website/spec.js",
@@ -21,4 +22,3 @@
     "tunable-gelatin-dra/spec.js"
   ]
 }
-
