@@ -75,12 +75,13 @@ In practice:
 
 ## My role
 
-I did the whole system myself:
+What I worked on:
 
+- **Control, entirely my own:** the observability analysis, the first LQR + Kalman design, the window PD
+  steering law and its 30 ms tap actuation, and tuning every setting flight by flight.
 - **Mechanical:** the launcher, the camera mount and how both sit on the dog (CAD in Fusion 360).
 - **Electronics:** wiring the Raspberry Pi to the RC remote through a DAC, the launcher trigger, and power.
 - **Vision:** training the YOLO model that finds the plane and the ball, plus a motion tracker for the plane.
-- **Control:** the observability analysis, the PD steering law, and tuning it flight by flight.
 - **Testing:** 12 hits, all recorded and turned into annotated videos.
 
 ## How it works
