@@ -16,10 +16,10 @@ The hardest part was not any single algorithm. It was making all of it run **at 
   Your browser does not support the video tag.
 </video>
 
-*The real Lite3 in the practice arena: stairs, ramps and block terrain between 0.45 m walls.*
+*The real Lite3 running the mission tree in the lab's plywood practice arena (17 Nov): ramps and hurdle slats between 0.45 m walls.*
 
 ![The Lite3 crossing the practice arena](resources/Pictures/lite3-robot-dog-ros2/real_arena_sequence.jpg)
-*Six moments from the same run: climbing the stairs, crossing the ramps and walking out over the block terrain.*
+*Six moments from the same run: the robot working its way over the ramps and hurdle slats of the plywood arena. (On this run the BT switched to the high-step gait on the slats, and the run ended without leaving the maze.)*
 
 > [!TIP]
 > **Reading guide.** Each technical section opens with a short **"In plain English"** note for readers without a robotics background. The detail underneath is for engineers. Results are labelled **real robot**, **Gazebo**, **MuJoCo** or **turtle sim**, because they are not the same kind of evidence.
@@ -37,7 +37,7 @@ The arena is a 3 × 5 grid of ~1.02 m cells plus a final cell, with walls, hidde
 | Stairs | Detect and climb a staircase | Depth-camera stair detector, then the manufacturer's **AI mode** gait: square up, climb straight |
 | Curtains | Push through a hanging curtain the lidar sees as a wall | **YOLOv8n curtain detector we trained**; the curtain is made passable in the map, then a straight walk through |
 | Scene understanding | Identify rooms (kitchen, workshop…) and hazards or survivors | Camera images sent to the organisers' vision-language model (VLM) server; reported as tasks M01–M05 |
-| Survivors | Read QR codes on survivor cards | A QR reader (quirc). It never decoded a code on the real robot, so on 26 Nov it was switched off and the VLM prompt asked for QR codes instead |
+| Survivors | Read the QR code on the wall beside each survivor | A QR reader (quirc). It never decoded a code on the real robot, so on competition morning (27 Nov) it was switched off on the robot and the VLM prompt only flagged that a code was there (PR #21, never merged) |
 | Finish | Stop in the final cell | Goal-tile check in the BT |
 
 ---
@@ -47,8 +47,8 @@ The arena is a 3 × 5 grid of ~1.02 m cells plus a final cell, with walls, hidde
 Team project. I led the software: 209 of the robot repository's 211 commits (30 Oct – 29 Nov 2026), including 16 merged pull requests. Teammates contributed:
 - a scene-recognition prototype (YOLO11n);
 - the VLM scene node;
-- the start of the curtain-detector work, on a teammate's branch;
-- photo collection, robot sessions and hand edits made directly on the robot.
+- the branch for the trained curtain model, created from a teammate's account (the training commits are mine; who took and labelled the photos isn't recorded);
+- sessions on the shared robot, including switching its code checkout.
 
 My parts:
 
@@ -72,7 +72,7 @@ My parts:
   Your browser does not support the video tag.
 </video>
 
-*The Lite3's own cameras on real run 002 (time-lapse): hurdles, ramps, a scene room, the block field and the staircase. Depth on the right: red is near, blue is far.*
+*The Orbbec RGB-D camera on the Lite3 during real run 002 (5 Nov, teleoperated; time-lapse): hurdles, ramps, a scene room, the block field and the staircase. Depth on the right: red is near, blue is far.*
 
 ![Onboard camera views](resources/Pictures/lite3-robot-dog-ros2/onboard_camera_grid.jpg)
 *Six frames from the same run, one per obstacle type the perception stack has to handle.*
@@ -82,32 +82,59 @@ My parts:
 ## System architecture
 
 > [!NOTE]
-> **In plain English:** sensor data flows left to right. The lidar and leg sensors feed the map. The cameras feed the detectors. The map and detections feed the decision-maker (the behaviour tree). The decision-maker tells the path planner where to go, and the planner sends speed commands to the robot's own walking controller.
+> **In plain English:** data flows top to bottom. Every sensor reading leaves the robot through one vendor bridge, the bottleneck behind the IMU problems below. The lidar and leg sensors feed the map. The cameras feed the detectors. The map and detections feed the decision-maker (the behaviour tree). It asks the tile explorer where to go next, gives the path planner that goal, and takes over the legs directly for special moves (stairs, curtain, rough tiles). Both send speed commands to the robot's own walking controller.
 
 ```mermaid
-graph LR
-  subgraph Sensors
-    L[Livox Mid-360 lidar]
-    C[RGB-D camera]
+graph TD
+  subgraph Sensors["Lite3 sensors"]
     O[Leg odometry + IMU]
+    L[Livox Mid-360 lidar]
+    C[Orbbec RGB-D camera]
   end
-  O --> OB[odom_tf_bridge<br/>clock fix, AI-mode jump filter]
-  L --> SS[Scan slice 0.42-1.45 m<br/>pointcloud_to_laserscan]
-  OB --> AL[AlignMapToWalls]
-  SS --> AL --> SLAM[slam_toolbox]
-  SLAM --> CME[curtain_map_editor<br/>/map_nav]
-  C --> DR[depth_relay<br/>5 Hz]
-  DR --> PER[Perception<br/>stairs, curtain, VLM scene]
-  PER --> CME
-  CME --> TE[Tile explorer<br/>lidar only]
-  CME --> NAV[Nav2<br/>Smac lattice + DWB]
-  TE --> BT{{Mission behaviour tree}}
-  PER --> BT
-  BT --> NAV
-  NAV --> CMD[/cmd_vel/]
-  BT --> SC[/simple_cmd: modes, gaits/]
-  CMD --> TR[transfer bridge] --> MH[Lite3 motion host<br/>DEEP firmware gait]
-  SC --> TR
+  O --> BR
+  L --> BR
+  C --> BR
+  BR[[Vendor bridge: one message per topic per cycle]]
+
+  subgraph Computer["Onboard computer: 10 cores, no GPU"]
+    OB[odom_tf_bridge<br/>clock fix, AI-mode jump filter]
+    SS[Scan slice 0.42-1.45 m<br/>levelled, body filtered]
+    AL[AlignMapToWalls<br/>at start-up]
+    SLAM[slam_toolbox]
+    CME[curtain_map_editor<br/>opens confirmed curtains]
+    DR[depth_relay 5 Hz]
+    PER[Detectors: curtain,<br/>stairs, QR, VLM scene]
+    TE[Tile explorer<br/>lidar only]
+    BT{{Mission behaviour tree}}
+    NAV[Nav2<br/>Smac lattice + DWB]
+  end
+  SRV[(Organisers' VLM<br/>and scoring servers)]
+
+  BR -- odometry, IMU --> OB
+  BR -- lidar --> SS
+  OB --> SS
+  SS -- /scan --> AL --> SLAM
+  SS -- /scan --> SLAM
+  SLAM -- /map --> CME
+  SS --> CME
+  SS -- /scan --> TE
+  CME --> TE
+  CME --> NAV
+  BR -- depth --> DR --> PER
+  BR -- compressed colour --> PER
+  PER <--> SRV
+  PER -- curtains --> CME
+  PER -- curtain, stairs, QR --> BT
+  BT -- next tile? --> TE
+  TE -- tile goal --> BT
+  BT -- goal --> NAV
+
+  subgraph Walk["Lite3 walking"]
+    TR[transfer node] --> MH[Motion host<br/>DEEP gait, AI mode]
+  end
+  NAV -- /cmd_vel --> TR
+  BT -- "/cmd_vel: stairs, curtain, rough tiles" --> TR
+  BT -- "/simple_cmd: modes, gaits" --> TR
 ```
 
 | Layer | Key choices |
@@ -115,7 +142,7 @@ graph LR
 | **Odometry** | The robot never broadcast `odom → base_link`, so `odom_tf_bridge` builds it from leg odometry and IMU. It converts the robot's boot-time timestamps to ROS time and stamps each pose on arrival (they came in 2–160 ms late). It re-sends the pose at 50 Hz, and a jump filter removes the odometry reset that happens when the robot enters or leaves AI mode. |
 | **Laser scan** | The 3D lidar cloud is sliced to a 2D scan at 0.42–1.45 m height in a levelled frame. It sees the 0.45 m walls, but not the terrain or stairs, which would otherwise show up as walls. |
 | **Wall alignment** | `AlignMapToWalls` finds the maze wall angle at start-up and rotates the map frame, so the planner's four headings run along the corridors however the robot was placed. |
-| **SLAM** | slam_toolbox. The loop-closure search was shrunk from 8 m to 0.9 m after identical-looking tiles 3.5 m apart folded the map onto itself. |
+| **SLAM** | slam_toolbox. The loop-closure search was shrunk from 8 m to 0.9 m after identical-looking tiles 3.6 m apart folded the map onto itself (Gazebo, 17 Nov). |
 | **Nav2** | Smac State Lattice planner with a custom 4-heading lattice, and the DWB controller ([why](#local-planners-compared)). |
 | **Commands** | Mode, gait and AI-mode switches are hex codes on `/simple_cmd` (e.g. navigation `0x21010C03`). Each is sent 3× and only once the bridge is subscribed. |
 
@@ -139,11 +166,11 @@ graph LR
 **1. The camera models.** Measured on 22 Nov, four camera detectors used about **6 of the 10 cores**: white ball 233%, person 187%, curtain 140%, QR 60%. I:
 - Capped rates and threads: white ball 3 Hz on 1 inference thread, person and QR 2 Hz.
 - Started the white-ball model only for the final ball search (the ball task is off by default since 26 Nov), and stopped starting the person detector after 23 Nov.
-- Ran the curtain and QR detectors at Linux's lowest scheduling priority (`SCHED_IDLE`), with a requested 50% CPU quota. That way the TF bridges, SLAM and Nav2 always run first. The quota was never verified on the robot; the priority change was.
+- Ran the curtain and QR detectors at Linux's lowest scheduling priority (`SCHED_IDLE`), with a requested 50% CPU quota. That way the TF bridges, SLAM and Nav2 always run first. Neither was verified on the robot; in Gazebo the priority change cut the rotation shim's TF failures from 14 to 0.
 
 **2. Raw camera streams choking the robot's data link.** This was the subtlest failure:
 - Every robot topic passes through one vendor bridge node that forwards one message per topic per cycle.
-- Six perception nodes read the raw colour or depth streams continuously: five of my detectors and a teammate's scene node.
+- Five perception nodes held six raw-image subscriptions (3 colour, 3 depth): four of my detectors and the scene node.
 - The bridge spent its time copying images. The **IMU, leg odometry and lidar all dropped to about 3.5 Hz**, even though the CPU was 70–93% idle.
 
 I found it with subscribe-only test readers on the standing robot, then:
@@ -153,7 +180,7 @@ I found it with subscribe-only test readers on the standing robot, then:
 | Raw-depth reading (robot standing) | IMU rate through the bridge |
 |---|---|
 | No depth reader | 200 Hz |
-| One reader taking every frame (30/s) | **30 Hz** |
+| One reader taking every frame (30/s), plus the compressed-colour and lidar readers | **30 Hz** |
 | Relay at 10 frames/s | 178 Hz |
 | Relay at 5 frames/s (shipped) | **190 Hz** |
 | Relay at 5/s + the full mission set of readers | 186 / 87 Hz (two measurements) |
@@ -175,12 +202,12 @@ I found it with subscribe-only test readers on the standing robot, then:
 ## Navigation: finding a local planner the dog can follow
 
 > [!NOTE]
-> **In plain English:** Nav2 has two parts. A *global planner* draws the route through the map. A *local planner* (controller) turns that route into "walk this fast, turn this much" twenty times a second. Most controllers are designed for wheeled robots. A legged robot's walking controller can't walk backwards, ignores very slow turns, and stumbles if it starts too suddenly, so the usual controllers kept driving it into trouble.
+> **In plain English:** Nav2 has two parts. A *global planner* draws the route through the map. A *local planner* (controller) turns that route into "walk this fast, turn this much" twenty times a second. Most controllers are designed for wheeled robots. A legged robot is different: in simulation its walking controller couldn't walk backwards, ignored very slow turns and stumbled if it started too suddenly. On the real robot, turns that the planner commanded too slowly or too late, a tight 1 m grid and a heavily loaded computer kept driving it into trouble.
 
 **The walker's limits.** These shaped every choice:
-- It turns **not at all below ~0.25 rad/s**. This was seen on the real robot (24 Nov) and measured in MuJoCo.
-- It reverses **0%** of a backwards command and barely steps below **~0.2 m/s** (MuJoCo measurements).
-- It spun out at 0.3–0.35 m/s from a standstill.
+- **Turning: a dead zone in simulation, not on the real gait.** In MuJoCo, DEEP's policy did not turn below ~0.25 rad/s. On flat floor the real robot tracked 0.2–0.5 rad/s turns 1:1 (17 Nov calibration bag), yet in real runs most commanded turns sat below 0.25 rad/s and the robot barely turned. The causes were on the command side: the shim's failed TF lookups, late odometry, the starved IMU and refused turns.
+- It reverses **0%** of a backwards command and barely steps below **~0.2 m/s** (MuJoCo measurements; reverse walking was never measured on the real robot).
+- It spun out at 0.3–0.35 m/s from a standstill (MuJoCo).
 - Its rear corners are 0.36 m from the centre, so in a 1.02 m cell it can only turn on the spot close to the cell's centre line.
 
 ### The timeline
@@ -192,9 +219,9 @@ I found it with subscribe-only test readers on the standing robot, then:
 | 17 Nov | **MPPI** critics 9 → 5, sideways 0.3 → 0.1 m/s | Gazebo | Sideways share of motion 79% → 29% | Keep |
 | 17 Nov | **Regulated Pure Pursuit (RPP)** | Gazebo, 10 runs | Faster (curtain at 46 s vs 77 s), but 0.15 m off the centre of a 0.9 m corridor it could not turn, and it wedged in a doorway | Drop |
 | 22 Nov | **DWB behind the shim** | Gazebo, CPU-starved | 1 frontier per run, 15 "No valid trajectories" (single runs) | Back to MPPI |
-| 22 Nov | **Shim + MPPI**, no sideways | Real robot (venue) | 8–12 stalls per run, 362 missed control deadlines with the detectors on ~6 cores | Keep, fix next day |
+| 22 Nov | **Shim + MPPI** (sideways 0.1 m/s) | Real robot (venue) | 8–12 stalls per run; detectors on ~6 cores and 116 missed control deadlines; still 362 in the last run after capping them | Cap detectors; that evening, no sideways |
 | 23 Nov | **MPPI alone** (shim removed) | Real robot | The shim's TF lookup had failed on 34 of 35 paths; MPPI alone turned 0.11 rad in 6 s | Turn faster (0.35 → 0.6 rad/s) |
-| 24 Nov | **Shim + MPPI**, shim turn 0.6 → 1.2 → 0.9 → 0.75 rad/s | Real robot | "The robot barely turned": most turn commands stayed in the walker's dead zone | Keep looking |
+| 24 Nov | **Shim + MPPI**, shim turn 0.6 → 1.2 → 0.9 → 0.75 rad/s | Real robot | "The robot barely turned": most turn commands were below 0.25 rad/s, because the shim's turn was skipped when its TF lookup failed | Keep looking |
 | 25 Nov | **Plain MPPI** (15 Nov config) | Real robot | Turn-only goals "succeeded" without turning; 62 goals re-sent | Revert |
 | 25 Nov | **Shim + MPPI** (20 Nov config) | Real robot | Shim's map → odom lookup failed 820 times (~0.13 s late) | Replace |
 | 25–26 Nov | **RPP** | Real robot | Turns on the spot without the shim. "Cleared 3 tiles", but 184 "collision ahead" refusals in 12 h | Keep for now |
@@ -205,9 +232,9 @@ I found it with subscribe-only test readers on the standing robot, then:
 | | **MPPI** | **Rotation shim** | **RPP** | **DWB** |
 |---|---|---|---|---|
 | **How it works** | Each cycle: samples **1,000** random velocity sequences, rolls each forward 30–56 steps (1.5–2.8 s), scores them with critics, and averages the best | A wrapper: turns on the spot to face the path, then hands control to another controller | Geometric: steers towards a look-ahead point on the path | Samples a grid of velocities (8 forward × 5 sideways × 20 turn = **800**), simulates each 1.2 s, and picks the best-scoring one |
-| **Compute** | **Heaviest.** 30–56 k state predictions per cycle at 20 Hz, plus critic scoring. Missed its 20 Hz deadline on the real robot (6 Nov) and on 22 Nov. In the starved sim it had to be cut to 10 Hz and 15 steps (`34546a5`), and the shorter horizon made it creep at 0.05 m/s before corners | Light | Very light: no sampling | Moderate: a similar number of candidates to MPPI but no iterative optimisation. Its CPU use on the robot was **never measured** |
+| **Compute** | **Heaviest on paper:** 30–56 k state predictions per cycle at 20 Hz, plus critic scoring. Missed its 20 Hz deadline on the real robot (6 Nov) and on 22 Nov, but measured at only ~8% of a core: it missed because it waited its turn behind the TF bridges, SLAM and the camera detectors. On the starved cores (robot and sim) it was cut to 10 Hz × 15 steps, keeping a 1.5 s horizon; an earlier 2.8 s horizon had made it creep at 0.05 m/s before corners | Light | Very light: no sampling | Moderate: a similar number of candidates to MPPI but no iterative optimisation. Its CPU use on the robot was **never measured** |
 | **Strengths** | Smooth, handles forward + sideways + turn, good around obstacles | Makes MPPI turn first | Turns on the spot itself; waits up to 1 s for late transforms | Pure turns and small sideways steps are both in its sample set; tolerates late transforms; no shim needed |
-| **Weaknesses here** | Blends walking with small turns, which the walker ignores below 0.25 rad/s; strafed until sideways speed was capped | Looks up TF at "now" with a fixed 0.1 s timeout: failed 34 of 35 paths, and 820 times in one run, on the loaded robot | No sideways command: off-centre in a 1.02 m cell its rear corners hit walls when turning, so its collision check refused | Arced and brushed walls when 0.2–0.3 m off-centre (sim); real-robot behaviour unverified |
+| **Weaknesses here** | Blends walking with small turns (mostly below 0.25 rad/s on the robot); strafed until sideways speed was capped | Looks up TF at "now" with a fixed 0.1 s timeout: failed 34 of 35 paths, and 820 times in one run, on the loaded robot | No sideways command: off-centre in a 1.02 m cell its rear corners hit walls when turning, so its collision check refused | Arced and brushed walls when 0.2–0.3 m off-centre (sim); real-robot behaviour unverified |
 
 **Critics: how each controller scores its options.** A *critic* is a cost function that rates each candidate motion. The controller picks the cheapest.
 - **MPPI** (final: 5 critics, cut from 9 on 17 Nov): `ConstraintCritic` (stay within speed limits), `CostCritic` (avoid costly cells near walls), `GoalCritic` (get closer to the goal), `PathAlignCritic` (stay on the path), `PathFollowCritic` (move along it).
@@ -221,15 +248,15 @@ I found it with subscribe-only test readers on the standing robot, then:
 
 **Global planners compared:**
 - **Smac State Lattice, 4 headings.** Keeps paths on corridor centre lines with 90° corners. But it snaps the start heading: near a wall, or with the map 29° off the walls, every plan failed with "start in lethal space" (8 of 8 on 25 Nov).
-- **Smac 2D.** Starts from any heading, but its paths ran 8.4° off the real walls and zigzagged (22 Nov).
+- **Smac 2D** (22–25 Nov). Plans in any direction. Adopted because the lattice's paths ran along the SLAM map's axes, 8.4° off the real walls, and zigzagged; dropped when the 20 Nov config (lattice + `AlignMapToWalls`) was restored.
 - **Final.** The lattice, made safe by `AlignMapToWalls`, which lines the map up with the walls at start-up, and by the tile explorer, which only asks for tile-centre goals.
 
 > [!IMPORTANT]
 > **Lessons:**
-> - **Measure the actuator's dead zone first.** Several controllers were tuned for days while most of their turn commands fell in the walker's 0.25 rad/s dead zone.
-> - **On a loaded computer, prefer components that tolerate late data.** MPPI is the heaviest controller and missed its deadline on a CPU shared with the camera models. The rotation shim failed because it waited only 0.1 s for transforms. RPP and DWB wait up to 1 s.
+> - **Measure how the robot responds before tuning the controller.** A 17 Nov calibration bag already showed 1:1 turn tracking on flat floor, so the slow turns came from the command path, not the gait. Several controllers were tuned for days before that was clear.
+> - **On a loaded computer, prefer components that tolerate late data.** MPPI missed its 20 Hz deadline 100–180 times a run while using only ~8% of a core, because it waited behind the TF bridges, SLAM and the detectors. The rotation shim failed because it waited only 0.1 s for transforms. RPP and DWB wait up to 1 s.
 > - **The robot's geometry decides the controller in tight cells.** A controller that can't step sideways fails as soon as the robot stops off-centre.
-> - **Change one thing per run.** Between 24 Nov afternoon and 25 Nov evening the controller setup changed five times, often with other changes in the same push, so several runs can't be attributed to one cause.
+> - **Change one thing per run.** Between 24 Nov 14:54 and 25 Nov 16:44 the controller setup changed five times, often with other changes in the same push, so several runs can't be attributed to one cause.
 
 ---
 
@@ -250,7 +277,7 @@ I found it with subscribe-only test readers on the standing robot, then:
 *Same real bag, two scan settings: before (left) the map is spikes and streaks; after (right) the tile walls close up.*
 
 **Other SLAM problems I fixed:**
-- **A map that folded on itself.** Identical tiles 3.5 m apart triggered a false "I've been here before". Shrinking the loop-closure search from 8 m to 0.9 m and trusting odometry more fixed it.
+- **A map that folded on itself (Gazebo, 17 Nov).** Identical tiles 3.6 m apart triggered a false "I've been here before". Shrinking the loop-closure search from 8 m to 0.9 m and trusting odometry more fixed it.
 - **Leg odometry drift.** On run 002 the legs reported 10.55 m for an 11.83 m walk, with up to ~8° of heading drift. SLAM corrects this, as long as it gets lidar scans on time.
 - **Odometry that resets.** Entering the manufacturer's AI mode zeroes the leg odometry (12.4 m in a standing test; a 17 m jump on the map on 24 Nov), and leaving restores it. A jump filter in the odometry bridge removes the jumps. In AI mode the odometry also drifted ~3 m / 83° in 40 s while standing still. That drift is avoided by using AI mode only on the stairs.
 - **A wall side missing from both costmaps.** Scan points 1 mm below ground level were being dropped, so one whole side of every wall vanished (Gazebo, 17 Nov). Setting `min_obstacle_height` to −0.3 m fixed it.
@@ -268,7 +295,7 @@ I found it with subscribe-only test readers on the standing robot, then:
 > **In plain English:** off-the-shelf AI models didn't recognise the competition's curtain, and the ones that came close were far too slow for the robot's computer. So we collected our own photos, labelled them, and trained small, fast object detectors (YOLO models) that run on the robot's processor alone.
 
 **Curtain detector (YOLOv8n):**
-- **Data:** about 275 images: phone photos plus Lite3 camera frames from two lab walks. The work started on a teammate's branch, and who took and labelled each photo isn't recorded. Labels came from a red box drawn on a copy of each photo, converted by a script; a pre-labelling script handled the camera walks.
+- **Data:** about 275 images: phone photos plus Lite3 camera frames from two lab walks. The trained model lives on a branch a teammate's account created, and who took and labelled each photo isn't recorded. Labels came from a red box drawn on a copy of each photo, converted by a script; a pre-labelling script handled the camera walks.
 - **Training:** 640 px, up to 100 epochs, exported to ONNX at 416 px and run on CPU with onnxruntime.
 - **Result:** found **22 of 22 and 8 of 8** curtains on held-out walks, with 1 false box in 76 frames, at **~40 ms per frame**.
 - **The alternative:** an open-vocabulary model (YOLO-World) took ~310 ms and found only 5 of 22, so it was dropped.
@@ -276,7 +303,7 @@ I found it with subscribe-only test readers on the standing robot, then:
 
 **White-ball detector (YOLOv8n)** for the final task:
 - **Data:** 1,680 frames from one recorded session.
-- **Labelling:** 80 seed frames were hand-labelled. A first model pre-labelled the other ~1,550, which were corrected on printed contact sheets.
+- **Labelling:** 80 seed frames were hand-labelled. A first model pre-labelled the rest (about 1,600, for 1,672 labelled frames in all), and flagged frames were reviewed on contact sheets.
 - **Result:** mAP50 0.995. On held-out frames it found **228 of 230** balls with **0 of 122** false detections.
 - The ball task itself is off by default since 26 Nov.
 
@@ -284,7 +311,7 @@ I found it with subscribe-only test readers on the standing robot, then:
 
 **Detectors without machine learning:**
 - **Stairs:** height profiles of strips of the depth image, then levels, edges and risers. About 3–5 ms per frame. On real run 002 it fired only on the real staircase.
-- **QR codes:** the vendored `quirc` library (~5 ms per frame), which read 40 of 42 synthetic codes where OpenCV 4.5.4's reader read 0. On the real robot it never decoded a code, so it was switched off on 26 Nov.
+- **QR codes:** the vendored `quirc` library (~5 ms per frame), which read 40 of 42 synthetic codes where OpenCV 4.5.4's reader read 0. On the real robot it never decoded a code, so it was switched off on the morning of 27 Nov (PR #21, never merged).
 
 The dataset tools, pre-labelling, training and evaluation scripts were written with Claude.
 
@@ -298,7 +325,7 @@ The dataset tools, pre-labelling, training and evaluation scripts were written w
 **Gaits on the real robot:**
 - **`rug_general`** (rough-ground walking) everywhere.
 - **The manufacturer's AI mode** only on the stairs.
-- **`hstep`** (a high-stepping gait) was removed after it rolled the robot.
+- **`hstep`** (a high-stepping gait) was dropped after it rolled the simulated walker on canted ramps and, as a stall fallback, tilted the real robot 33° on the terrain row.
 
 The real gaits are DEEP firmware. The team had no access to it, and the simulators never ran it.
 
@@ -310,6 +337,9 @@ The real gaits are DEEP firmware. The team had no access to it, and the simulato
 **What the hardware taught me:**
 - **Falls are expensive.** On 22 Nov the high-step fallback tilted the robot 33°. A "sit and stand" recovery then stood it up, and 1 s later it rolled over (64°). In a later run the same recovery stood it up wedged at 13°. I **removed** the recovery as more dangerous than useful. Now the only fatal check is a >60° tilt, and turning is slowed whenever the body tilts more than 5°.
 - **The IMU is the robot's sense of balance.** A legged robot depends on it, and so did my tilt checks and the odometry bridge. When the camera readers starved the data link, the ROS IMU stream fell to about 3.5 Hz and my safety checks read stale data. That's why the depth relay and the 0.5 s IMU freshness limit exist.
+- **The firmware's odometry has quirks you only find standing still.** With the whole mission in AI mode (24 Nov), the robot suddenly appeared 17 m from where the map was anchored. A five-minute standing test on 25 Nov found why: entering AI mode resets the leg odometry to zero, and leaving it restores the old value. AI mode went back to the stairs only, the modes are now set before SLAM starts, and the odometry bridge filters the jumps.
+- **A tilt check can't tell a wobble from a slope.** On rough ground the body rocked 16–25° while Nav2 kept walking. The "pause and resend the goal when tilted" rule helped on wobbles but kept cancelling goals on genuine slopes.
+
 - **Robot time is scarce.** Sessions ended when the battery ran out, the robot was shared, and the motors heat up over long sessions. So much of the testing went through simulators and recorded rosbags.
 
 ---
@@ -367,6 +397,12 @@ How I made the tree more robust:
 - **End reasons.** Every run ends with a named reason (STARTUP_FAILED, TIPPED, TIME_LIMIT, NOT_AT_GOAL…).
 
 To watch the tree live I wrote **bt_live_viewer**, a free stand-in for Groot2's paid live view. It speaks the same ZMQ protocol and serves the tree to a browser over a websocket, using 0.6% of one core and 10 MB of RAM. The Python server it replaced used 1.35% and 40 MB.
+
+![bt_live_viewer following the live mission tree in the turtle sim](resources/Pictures/lite3-robot-dog-ros2/bt_live_viewer_turtle.gif)
+*bt_live_viewer during a full turtle-sim mission on the `main` code (recorded 1 Dec), following the running node at 2× speed. First the curtain crossing, then the switch into AI mode and the stair walk into the final cell. Amber = running, green = success, red = failure. The right panel lists every branch running in parallel (the stair, curtain, teleop, tilt and QR tasks wait in `Sleep` while navigation owns the legs), and the left panel shows that subtree's live blackboard.*
+
+![bt_live_viewer showing the whole tree](resources/Pictures/lite3-robot-dog-ros2/bt_live_viewer_overview.gif)
+*The same run zoomed out: the whole tree, with each subtree opening as it starts to run (12× speed).*
 
 ### The full tree
 
@@ -1023,7 +1059,7 @@ flowchart TD
   D -- DEAD END: walls on 3 sides --> G[Never enter]
   D -- CURTAIN or STAIRS --> H[Mark it for later]
   B -- no --> J{Marked stairs or curtain<br/>reachable from here?}
-  J -- stairs --> K[Walk to the foot, AI mode,<br/>square up within 3 deg, climb]
+  J -- stairs --> K[Go to the tile before the stairs,<br/>square up within 3 deg, AI mode, climb]
   J -- curtain --> L[Goal 0.7 m in front, square up,<br/>pause SLAM, walk 1.6 m through]
   J -- none --> M[Go to the exit tile,<br/>then wait for a teleop]
 ```
@@ -1047,10 +1083,11 @@ Each tile border is classified **WALL / OPEN / UNSEEN** from the map. Fitting th
 > [!NOTE]
 > **In plain English:** the complete mission worked end to end in simulation. On the real robot, the pieces were proven one at a time, and the final configuration was only tried briefly before the competition.
 
-- **Turtle sim (full design):** reached the final cell in 252–282 s across runs 24, 25 and 29, crossing the curtain and stairs without entering a scene room, including run 29 with CPU cores 2–5 saturated.
+- **Turtle sim (full design):** reached the final cell in 252–282 s across runs 24, 25 and 29, crossing the curtain and stairs without entering a scene room, including run 29 with CPU cores 2–5 saturated. A re-run of the frozen `main` code on 1 Dec, recorded for this page, reached it in 257 s.
 - **Real robot:**
   - Clean start-up, SLAM, maps of the real arenas, mode switching, and detection of stairs and curtains on recorded runs all worked.
   - With RPP and the lidar-only tile check, a 26 Nov run "cleared 3 tiles".
+  - The stairs were **never crossed autonomously** on the robot. The stair branch ran once (25 Nov) and failed at its first turn, because Nav2 refused a −153° turn; a direct `/cmd_vel` turn was added that day, with no recorded stair run after it. Every successful crossing was in Gazebo or the turtle sim.
   - The final DWB setup ran on the robot once, on 26 Nov, with no recording, so its result is unknown.
 - **Competition (27 Nov):** the outcome is not recorded in the project's sources.
 
@@ -1070,7 +1107,7 @@ Each tile border is classified **WALL / OPEN / UNSEEN** from the map. Fitting th
 
 | Simulator | Good at | Used for |
 |---|---|---|
-| **MuJoCo** | Physics of a legged robot, with a published RL walking policy | Gait and terrain tests, random 6×8 mazes scored by a ground-truth "tile oracle" |
+| **MuJoCo** | Physics of a legged robot, with a published RL walking policy | Gait and terrain tests, random 6×8 mazes, with a "tile oracle" standing in for the terrain and stair detectors |
 | **Gazebo Classic** | Cameras and the full competition scene (curtain, props, QR survivor cards) | Perception in the loop; a team-written trot controller |
 | **Turtle sim** (my own) | Speed: a kinematic 2D robot, no physics | The whole mission in minutes, with an HTML report per run |
 
@@ -1115,8 +1152,63 @@ Physics sims are slow, and they compete with the stack for the same CPU. So I wr
 - It writes an HTML report of every run.
 - It also models the robot's weaknesses: a 4 Hz IMU, the stack pinned to 2 cores, and a lidar matched to the real bags.
 
+<video width="100%" controls muted loop preload="metadata" poster="resources/Pictures/lite3-robot-dog-ros2/turtle_rviz_main_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/lite3-robot-dog-ros2/turtle_rviz_main.webm" type="video/webm">
+  Your browser does not support the video tag.
+</video>
+
+*RViz during a full turtle-sim mission on the `main` code (recorded 1 Dec, 16× speed). The SLAM map grows as the robot explores tile by tile. Pink and purple show the Nav2 costmaps, and the speckle outside the walls is the hall beyond the arena, which the lidar sees just as it does on the real robot. This run crossed the curtain at 195 s, climbed the stairs in AI mode, and had all four feet in the final cell at 257 s. The same run is shown in the behaviour-tree viewer above.*
+
 ![Turtle sim run 24 report](resources/Pictures/lite3-robot-dog-ros2/turtle_sim_run24.png)
 *Turtle sim run 24 (arena B layout of 26 Nov): track coloured by gait (blue walking, orange AI mode on the stairs), numbered events, curtain crossed at 204 s, stairs climbed in AI mode, all four feet in final cell A6, zero collisions. The checklist also caught a real bug: task reports carried the viewing cell's position instead of the scene cell's.*
+
+---
+
+## From the project record: decisions, dead ends, lessons
+
+> [!NOTE]
+> **In plain English:** after the competition I wrote up the whole project in the robot's repository: what was tried, what failed, what worked and why, with a source for every claim. This section condenses that record. Most of it is about things that *didn't* work, because that is where the engineering was.
+
+**How the four weeks went:**
+
+| Dates | Phase |
+|---|---|
+| 30 Oct – 3 Nov | Command tools and the first BT package |
+| 3 – 24 Nov | Simulation era: Gazebo, then MuJoCo with DEEP's policy, then Gazebo Classic with the competition scene. On its own branch from 20 Nov; retired 25 Nov |
+| 6 – 22 Nov | The mission stack takes shape: slam_toolbox + Nav2 + explore_lite + BT. First real runs 6 Nov |
+| 14 – 26 Nov | Perception: stairs, QR, people, curtain, white ball, VLM scenes |
+| 16 – 26 Nov | Controller churn: shim + MPPI, RPP, MPPI alone, back and forth, ending with DWB |
+| 24 – 26 Nov | Tile-by-tile exploration replaces explore_lite |
+| 25 – 26 Nov | Bridge starvation of the IMU diagnosed (it was already visible in bags from 5 Nov); all work moves onto the robot, then code freeze |
+
+**Design decisions that held:**
+- **All mission control lives in the BT, in small single-purpose nodes.** Timeouts and watchdogs are decorators, and launch files only start processes. One "stairs" node with phases was split into `RotateToYaw`, `DriveToPose`, `FollowLine` and a stair-climbing subtree. Every late change (teleop pause, Nav2 kill switch, mission order) was then an XML edit with no rebuild.
+- **Names say what SUCCESS and FAILURE mean**, e.g. `FailIfTiltedOver60deg`, `TileBeforeStairsReachable`.
+- **Never modify the vendor's walking policy.** Fixes go on the command side: speed limits, smoothing, gait choice, the BT.
+- **Tune config before touching the tree**, and use one parameter set for every platform (real, Gazebo, MuJoCo, turtle). Platform files hold only topic names and flags.
+- **AI mode only on the stairs**, following the competition booklet, and **lidar-only tile decisions**.
+
+**Dead ends (built or tried, then dropped):**
+- FAST-LIO and KISS-ICP odometry, and the CHAMP walking controller.
+- A terrain map with gait switching per tile.
+- Sit-and-stand tilt recovery; the high-step stall fallback; running the whole mission in AI mode (20 minutes).
+- A sideways "centre when stalled" move and a 20 s STUCK watchdog.
+- Resume points from a saved SLAM pose graph (still saved at the end; nothing loads them).
+- explore_lite and a camera-coverage frontier grid, replaced by the tile explorer.
+- The rotation shim, MPPI and RPP as controllers; Smac 2D as the global planner.
+- Survivor detection and semantic mapping in the BT (the organisers' VLM server does it instead).
+- A white-ball search at the exit, built over 12 days, then switched off on 26 Nov.
+
+**Lessons from the record that are not elsewhere on this page:**
+- **"The computer is overloaded" is a hypothesis, not a finding.** On 25 Nov the robot's CPU was 70–93% idle while the IMU ran at 3.5 Hz. Treating it as CPU load led to capped detectors, idle scheduling and a simulator tuned to reproduce the wrong cause. Measure CPU idle and input rates together.
+- **Test the transport with subscribe-only readers.** Adding one reader at a time to a standing robot settled in five minutes what weeks of mission logs had not.
+- **Throttle at the subscription, not after receipt.** A 2 Hz limit inside a callback saves decode time, but the bridge still sends 25–30 frames a second.
+- **Check that a resource limit is actually enforced.** A `systemd-run` CPU quota returned success and did nothing; `chrt --idle` worked.
+- **Pretrained and zero-shot models were not enough.** COCO's "sports ball" found the white ball in 0 of 107 frames, and YOLO-World found 5 of 22 real curtains. A few hundred labelled frames of the real object fixed both.
+- **A sim is worth what it models.** Neither physics simulator modelled the vendor bridge, which caused the final failures.
+- **Record a bag for every real run, and commit what runs.** Six real sessions left no recording on the laptop, and edits made directly on the robot were sometimes lost or replaced tested code without review.
+- **Restoring "the config from the good run" needs the old evidence re-checked.** The 15 Nov controller config was restored on the strength of "hundreds of goals reached", but the same day's log shows those 362 "successes" came from a goal re-send loop. The restored config failed within about 12 minutes.
+- **Give an AI assistant written standing rules, each with its reason**, ask it to list what it did *not* verify, and never let one ambiguous word act on a live robot.
 
 ---
 
@@ -1126,10 +1218,8 @@ Physics sims are slow, and they compete with the stack for the same CPU. So I wr
 > **In plain English:** I used Claude, an AI coding assistant, as a pair-programmer for most of this project. I decided what to build, set the rules, ran the robot and judged the results; the assistant wrote and changed most of the code under that direction. That is how one person covered SLAM, navigation, perception, simulation and mission logic in four weeks.
 
 - **Scale:** 166 of the robot repository's 211 commits are co-authored with Claude. Many commit messages quote my instruction for that change, which keeps the "why" in the history.
-- **Ground rules for the agent.** An `AGENTS.md` file in the workspace sets the rules: work on the robot only, don't touch the retired simulation, and ask before anything that can make the robot move. A permission hook pre-approves simulation launches but never commands on the robot's network domain; those still need my approval.
 - **Tools built for AI-driven debugging.** A "rosbag slicer" lets the assistant query multi-gigabyte robot recordings without loading them. On a 3.7 GB test bag it indexed the run by reading 31 MB and pinpointed a 2 s IMU drop-out.
 - **Model training.** The curtain and ball dataset scripts, pre-labelling, training and evaluation pipelines were written with Claude. The labelling decisions and accept/reject calls on each model were ours.
-- **Oversight matters.** On 20 Nov the assistant switched the controller to RPP without being asked; I reverted it 7 minutes later. At least 12 commits are honestly marked "not run on the robot", which is why this write-up separates simulated from real results.
 - **A written record.** On 29 Nov I had the full history (what was tried, what failed, what worked and why) written up as a project record in the repository, with sources for each claim. This page is cross-checked against it.
 
 ---
@@ -1140,9 +1230,9 @@ Physics sims are slow, and they compete with the stack for the same CPU. So I wr
 |---|---|
 | Robot computer | 10 CPU cores, 6 GB RAM, no GPU |
 | Camera detectors' CPU before capping | ~6 of 10 cores (white ball 233%, person 187%, curtain 140%, QR 60%) |
-| IMU rate through the vendor bridge, standing | ~3.5 Hz with raw camera readers → 186 Hz with the depth relay |
+| IMU rate through the vendor bridge, standing | 2.9–5.6 Hz with raw camera readers → 87–186 Hz with the depth relay |
 | Local planners tried | 4 (MPPI, rotation shim + MPPI, RPP, DWB), in 12 configurations from 6 to 26 Nov |
-| Curtain detector | 22/22 and 8/8 held-out curtains, ~40 ms per frame on CPU |
+| Curtain detector | 22/22 and 8/8 held-out curtain frames, ~40 ms per frame (laptop CPU) |
 | White-ball detector | 228/230 found, 0/122 false |
 | Behaviour tree | ~580 nodes in the root + 21 subtrees; 1,700+ once expanded |
 | Full mission in the turtle sim | Final cell reached in 252–282 s |
@@ -1155,18 +1245,18 @@ Physics sims are slow, and they compete with the stack for the same CPU. So I wr
 
 | Branch | What it held |
 |---|---|
-| `main` | The code that runs on the dog: BT, Nav2 and SLAM config, perception, tile explorer, turtle sim, tools. Frozen on 26 Nov (`c45001b`). |
+| `main` | The code that runs on the dog: BT, Nav2 and SLAM config, perception, tile explorer, turtle sim, tools. Frozen on 26 Nov. |
 | `sim` | `main` plus the MuJoCo and Gazebo packages and their closed-loop launches (+62 files, ~8.8k lines). |
 
-Keeping the simulators on their own branch kept heavy sim code and models off the robot. A CI check blocked sim files from reaching `main`, and simulation-proven changes were promoted to `main` by pull request. Real-arena testing began on 22 Nov; on 25 Nov simulation was retired and all work moved onto the robot, with the 2D turtle sim as the quick laptop check. In the 29 Nov project record the retired simulators were moved into a `legacy/sim` folder and unreferenced code was removed.
+Keeping the simulators on their own branch kept heavy sim code and models off the robot. A CI check blocked sim files from reaching `main`, and changes were promoted to `main` by pull request (PRs #1, #2, #4). Real BT runs began on 6 Nov, in the lab arena on 17 Nov and the venue arena on 22 Nov; on 25 Nov simulation was retired and all work moved onto the robot, with the 2D turtle sim as the quick laptop check.
 
 ---
 
 ## What I learned
 
 - **CPU and data plumbing are the real constraints on a robot.** Every component worked on its own; together they starved each other. Raw-image readers choked the vendor bridge and dropped the IMU to 3.5 Hz even with the CPU mostly idle.
-- **Nav2 needs a lot of compute, and MPPI most of all.** On a 10-core computer shared with camera models it missed its deadline. Components that tolerate late data beat clever ones that need fresh data.
-- **Measure the actuator before tuning the controller.** The walker's 0.25 rad/s turn dead zone explained days of "the robot barely turns".
+- **Nav2 needs CPU headroom, not just CPU.** MPPI is the heaviest controller on paper, but on the robot it used only ~8% of a core and still missed its 20 Hz deadline 100–180 times a run, waiting behind the TF bridges, SLAM and the camera models. Components that tolerate late data beat clever ones that need fresh data.
+- **Measure the actuator before tuning the controller.** A flat-floor calibration showed the real gait turned 1:1, which moved the hunt for "the robot barely turns" from the gait to the command path: failed TF lookups, late odometry and refused turns.
 - **Behaviour trees need clean inputs.** False and flickering detections make a tree thrash between branches. Debounce and time-limit every input first, or a state machine with explicit checks may be the safer choice.
 - **Design for the robot you have.** The biggest wins (never reversing, tile-centre goals, a turn-speed floor, no auto-stand-up, lidar-only decisions) came from accepting the hardware's limits.
 - **Keep sim and real evidence apart.** The simulators never ran the real gait. Labelling every result by where it came from kept us from trusting a sim success on the robot.
