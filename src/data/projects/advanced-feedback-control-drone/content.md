@@ -390,15 +390,16 @@ It would not work on the real plane, for four reasons:
 3. **Its plant model could not be measured in time.** The gains depend on how the plane's sideways motion
    responds to the stick. Those parameters needed in-flight step tests and stayed placeholders. The real plane
    also has no gyro, varies from launch to launch, and yaws left when the throttle drops.
-4. **It steers late, where steering is worth least, and chases noise.** A continuous loop keeps correcting
-   throughout the flight. But a late correction barely moves the impact point (see *An early tap is worth more*),
-   while late measurements are the noisiest. Its tap modulator also produced alternating left-right tap trains:
-   exactly the wrong-way taps that the window design's median and no-reverse rule exist to prevent.
+4. **It steers late, where steering is worth least.** A continuous loop keeps correcting throughout the flight.
+   But a late correction barely moves the impact point (see *An early tap is worth more*), while late
+   measurements are the noisiest. In PC replays it sent 5–7 taps per flight, against at most four for the window
+   design.
 
 **What replaced it: the PD window controller on the angle alone.** The camera sits at the launch point, so the
 angle *is* the heading error. That needs no distance and no plant model beyond "one tap ≈ 10°", and all the
 steering happens while the plane is big and close. The LQR code is still in the project (`steer_mode: tap`) but
-was **not used for any of the 12 hits**. It only ran in PC replays and one early Pi run that recorded no video.
+was **not used for any of the 12 hits**. It only ran in PC replays of the 22 Nov phone video, and in one early Pi run (24 Nov 21:17)
+that recorded no video and sent no taps.
 Designing for what is observable is what made the system hit.
 
 ## The PD controller
@@ -420,6 +421,49 @@ $$
 - **±3° deadband** and at most 4 taps. The code also blocks a tap in the opposite direction within the same
   window, so it can't chase noise. The videos show the plane turning back once in 5 of the 12 hits, and those turns
   are counted as taps the other way (see [Results](#results)).
+
+### The PD gains in the code
+
+The flown controller is `steer_mode: window` in `guidance/config.yaml`, implemented in `guidance/window_steer.py`.
+These are its PD settings:
+
+| Setting | Value | Role |
+|---|---|---|
+| `deg_per_tap` | **10°** | **P gain.** One tap per 10° of heading error: $K_p = 1/10$ tap per degree |
+| `kd_s` | **0.1 s** | **D gain.** Adds 0.1 s × the drift rate (°/s) to the error |
+| `deadband_deg` | 3° | No tap inside ±3°. The 2 m ball spans about ±3.8° at 15 m |
+| `d_span_s` | 0.2 s | The drift rate is a straight-line fit through the last 0.2 s of measurements |
+| `rate_max_dps` | 60°/s | Cap on the drift rate the D term may use |
+| `max_taps` | 4 | Most taps in one steering window |
+| `min_meas` | 3 | Clean frames needed before the first tap |
+
+**What each term does:**
+
+- **P: where the plane is pointing.** The error is the **median** of the plane's angles from the ball, because a
+  single frame can be off by about ±4° (blur, a clipped box). $K_p$ sets how hard the plane is turned for a given
+  error.
+- **D: where it is heading next.** $\hat e = e + 0.1\,\text{s} \times \text{rate}$ is the error extrapolated
+  0.1 s ahead, so a plane drifting further off is corrected earlier. Both 24 Nov night flights drifted left at
+  about 10°/s while they could be seen.
+- **The safety clamp.** If the D term would flip the sign of the error, $\hat e$ is set to 0. D can change how
+  much the plane is steered, never which way.
+
+**How the two gains were tuned, from the comments in `config.yaml`:**
+
+- **P: 4.5° → 10° per tap**, after the 23:28 flight (F017). The controller assumed a tap turned the plane 4.5°, so
+  it sent two taps for 9° left, and the plane ended up well right of the ball. A tap really turns it about 10°.
+  So $K_p$ went from 1/4.5 to 1/10 tap per degree. The next flight, F018, was the first hit.
+- **D: 0.2 s → 0.1 s**, also from the 23:28 flight. At 0.2 s, the early drift while the plane was still dropping
+  close to the camera inflated the error, which added a tap and caused an overshoot.
+
+**An example where D changes the decision:** the plane is 4° **right** of the ball and drifting further right at
+15°/s.
+
+- **P only:** 4° is outside the deadband but less than half a tap (5°), so there is **no tap**.
+- **With D:** $\hat e = 4 + 0.1 \times 15 = 5.5°$, at least half a tap, so the controller sends **one left tap**.
+
+(The first-attempt LQR also had PD structure: its gain matrix reads as steer = −2.0·$s_x$ − 1.03·$v_x$ on the
+sideways offset in metres and its rate. It runs only in `steer_mode: tap`, which was not flown.)
 
 ### How P and D set the number and timing of the taps
 
@@ -447,9 +491,8 @@ What that means for the taps:
 - **Duration and hold are fixed settings, not PD outputs.** In the code the pulse length (`tap_s`, 30 ms) and
   the centred hold after it (`gap_s`, 70 ms) are constants in `config.yaml`. Neither the P term nor the D term
   changes them. I tuned both by hand from flights: the tap was 50 ms before, the hold 150 ms. The gain lives in
-  the *count*, not the length: the 10° per tap was measured for a 30 ms pulse. A pulse whose length changed with
-  the error would also change the turn per tap, which can only be learned by flying, as the 67 ms frame-timed
-  taps once showed.
+  the *count*, not the length: the 10° per tap was measured for 30 ms pulses only. A pulse whose length changed
+  with the error would turn the plane by amounts that were never measured.
 - **Count:** about $|\hat e| / 10^\circ$, rounded. 5–15° gives one tap, 15–25° two, up to four.
 - **When the first tap comes:** on the first frame with 3 clean measurements, about 0.1–0.2 s into the window,
   if $\hat e$ is already past the thresholds. If not, the check repeats on every frame until the window closes.
@@ -520,9 +563,9 @@ and not a held stick or a continuous command?
 - **The plane steadies itself.** It has no gyro or stabiliser, but after a short pulse it banks, turns and **levels
   out by itself** with the stick centred. A tap therefore gives a fixed heading change, and no counter-command is
   needed to stop the turn.
-- **A tap is repeatable; a held stick isn't.** A held stick keeps the plane turning at a rate that changes with
-  speed, battery and launch. A fixed 30 ms pulse gives a fixed, measurable turn of about **10°**, which is the
-  controller's whole plant model.
+- **A tap has one measured effect.** A fixed 30 ms pulse gave a turn of about **10°** in flight, and that one
+  number is the controller's whole plant model. A held stick, or pulses of varying length, would have needed
+  their effect measured at every length; that was never done.
 - **Few, large corrections suit a short window.** With only about 1 s of good measurements, a handful of discrete
   corrections, each with a known effect, can be finished and checked inside the window. On the 12 hits that took
   **27 taps in total, never more than four in a flight**.
@@ -547,9 +590,10 @@ and not a held stick or a continuous command?
 
 ### Why timing matters
 
-- **The pulse length is the gain.** The turn scales with how long the stick is held. In early tests the tap
-  was timed by camera frames, and a "30 ms" tap really lasted **67 ms** at 60 fps, more than twice as long. The
-  gain then depended on the frame rate. Giving the pulse its own timer fixed it: measured pulses are 30–32 ms.
+- **Every tap must be the same length.** The 10° per tap was measured for 30 ms pulses only; how the turn
+  changes with a longer or shorter pulse was never measured. In early tests the tap was timed by camera frames,
+  so its length depended on the frame rate: a "30 ms" tap really lasted **67 ms** at 60 fps. Giving the pulse its
+  own timer fixed the length: measured pulses are 30–32 ms.
 - **The window is only 1 s, and every delay uses it up.** The window runs from launch kick + 0.2 s to
   kick + 1.2 s. Collecting 3 measurements takes about 0.1–0.2 s. The Pi adds an estimated **35 ms** between
   the triggering frame and the DAC write (camera readout and ISP, plus a ~6 ms loop). Then the turn takes
@@ -707,6 +751,19 @@ written and run with Claude Code:
 ![Ground-truth labels across day and night footage](resources/Pictures/advanced-feedback-control-drone/labels_sheet.jpg)
 
 ![YOLOv8n v4 training curves](resources/Pictures/advanced-feedback-control-drone/v4_training_curves.png)
+
+**How to read the v4 training curves:**
+
+- **Top row: the training pictures.** The mistakes on the pictures the model learns from keep falling, so it keeps
+  getting better at the practice material.
+- **Bottom row and right-hand panels: footage held back for testing.** Here the scores were already high at the
+  first round (about 95 % precision and mAP50) and stayed level, without improving.
+- **Why:** v4 continued from v2, which was already good, so there was little left to gain. Training stopped
+  automatically after 25 rounds without beating round 1, and kept the round-1 version. That is the model that
+  flew.
+- **The wobble:** the test footage is a single night clip, so a few hard frames move the scores a lot.
+- **Combined scores:** these curves count plane and ball together. The per-object figures above (ball 0.99,
+  plane 0.98) come from a separate evaluation run.
 
 ## Sample flights
 
