@@ -77,8 +77,10 @@ In practice:
 
 What I worked on:
 
-- **Control, entirely my own:** the observability analysis, the first LQR + Kalman design, the window PD
-  steering law and its 30 ms tap actuation, and tuning every setting flight by flight.
+- **Control design:** the 4-state LQR I started with, steering by taps, and the key idea of steering only in a
+  short window while the plane is still visible, then flying straight. I also set the main values: a 1 s
+  window, 30 ms taps, the cruise throttle and the 5 s flight limit. I built the code with Claude Code, which
+  also suggested parts of the tuning, such as the median and drift terms and the 10° per tap.
 - **Mechanical:** the launcher, the camera mount and how both sit on the dog (CAD in Fusion 360).
 - **Electronics:** wiring the Raspberry Pi to the RC remote through a DAC, the launcher trigger, and power.
 - **Vision:** training the YOLO model that finds the plane and the ball, plus a motion tracker for the plane.
