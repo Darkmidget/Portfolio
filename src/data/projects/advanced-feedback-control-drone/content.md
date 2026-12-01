@@ -12,7 +12,7 @@
 
 ## The problem
 
-EPD 30.114 *Advanced Feedback & Control*, SUTD. We were given an RC paper-plane kit. The task:
+EPD 30.114 *Advanced Feedback & Control*, SUTD. The course provides an RC paper-plane kit. The task:
 
 1. Mount a camera on the robot dog (Deep Robotics Lite3).
 2. Launch the paper plane from the dog.
@@ -22,7 +22,7 @@ I guide it with a **PD controller** on the plane's heading error, measured by th
 
 ## The design goal: any plane, any colour
 
-The course brief asks every team *"How to make it visible during flight?"*. The easy answer is to paint the plane,
+The course brief asks *"How to make it visible during flight?"*. The easy answer is to paint the plane,
 add markers or pick a bright colour. I set a harder goal: **the system must not depend on how
 the plane is built or what colour it is.** The only things it needs from a plane are:
 

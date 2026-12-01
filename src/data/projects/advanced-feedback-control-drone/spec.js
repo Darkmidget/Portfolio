@@ -14,7 +14,7 @@ const PROJECT_advanced_feedback_control_drone = {
     other: ""
   },
   specs: {
-    "Course": "EPD 30.114 Advanced Feedback & Control, SUTD (Group 15)",
+    "Course": "EPD 30.114 Advanced Feedback & Control, SUTD",
     "Compute": "Raspberry Pi 5 + Hailo-8 AI HAT+ (26 TOPS)",
     "Sensor": "Pi Camera Module 3, 1280×720 @ 30–60 fps (only sensor)",
     "Actuation": "GP8413 I²C DAC wired in place of the RC remote's stick potentiometers",
