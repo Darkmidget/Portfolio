@@ -551,8 +551,8 @@ and not a held stick or a continuous command?
   was timed by camera frames, and a "30 ms" tap really lasted **67 ms** at 60 fps, more than twice as long. The
   gain then depended on the frame rate. Giving the pulse its own timer fixed it: measured pulses are 30–32 ms.
 - **The window is only 1 s, and every delay uses it up.** The window runs from launch kick + 0.2 s to
-  kick + 1.2 s. Collecting 3 measurements takes about 0.1–0.2 s. The Pi adds about **35 ms** between the
-  triggering frame and the DAC write (camera readout and ISP, plus a ~6 ms loop). Then the turn takes
+  kick + 1.2 s. Collecting 3 measurements takes about 0.1–0.2 s. The Pi adds an estimated **35 ms** between
+  the triggering frame and the DAC write (camera readout and ISP, plus a ~6 ms loop). Then the turn takes
   **0.25 s** (0.13–0.30 s) to show in the video. YOLO runs in its own thread on the newest frame only, so the
   flight loop never waits for it, and every decision uses camera timestamps rather than frame counts. This is
   also why the Pi draws no boxes and keeps logging light during a flight (see the disclaimer under
@@ -609,7 +609,10 @@ the balloon if it flew straight from now. That is the standard guidance error
   constant, because the plane flies straight. With no control, a 10° start misses by 2.6 m.
 - **Hit rate.** Across initial errors of ±20°, the model hits the balloon **79 %** of the time with the PD taps,
   against **17 %** without control (only starts within ±3° hit).
-- **The cost of whole taps.** The saw-tooth in the right panel is quantisation. The actuator only gives whole
+
+  <p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/hit_rate.png" alt="Bar chart of the model's hit rate across initial errors of ±20°: 79 % with the PD taps, 17 % with no control" style="max-width: 460px; width: 100%;"></p>
+
+- **The cost of whole taps.** The saw-tooth in the bottom-right panel of the convergence figure is quantisation. The actuator only gives whole
   10° steps, so an error just past half a tap (around 4–5° or 13–15°) can leave up to 5° uncorrected. Beyond
   ±20°, four taps aren't enough.
 - **The D term on the first frames.** Near 0°, the average result stays inside the balloon. But a drift rate
@@ -618,8 +621,8 @@ the balloon if it flew straight from now. That is the standard guidance error
 
 ## Training the plane and ball detector
 
-One **YOLOv8n** network (640×640, two classes: `plane` and `ball`) runs on the Hailo-8
-in ~10–13 ms per frame. Off-the-shelf models couldn't do this job: YOLO-World found the white plane in 1 of
+One **YOLOv8n** network (640×640, two classes: `plane` and `ball`), compiled to **INT8 for the Hailo-8**,
+runs in ~10–13 ms per frame. Off-the-shelf models couldn't do this job: YOLO-World found the white plane in 1 of
 16 frames.
 
 ### Three rounds, each fixing the last field test's failure
@@ -673,6 +676,23 @@ images seen), I fine-tuned the detector on my 5,088 frames. All of my training r
 
 Each "image seen" is a different random variant (mosaic, scale and colour), so the network never sees the same
 picture twice. Every one of them goes back to **5,088 real frames**.
+
+### From PyTorch to the Hailo-8 (.hef)
+
+The Pi's CPU would need 100+ ms per YOLO frame, far too slow for a 60 fps loop. The **Hailo-8 AI HAT+** (26 TOPS)
+runs it in ~10–13 ms, but only as a compiled `.hef` file. Like the rest of the code, the conversion scripts were
+written and run with Claude Code:
+
+1. **Export** the trained YOLOv8n from PyTorch to **ONNX** (Ultralytics, 640×640).
+2. **Parse** it with the Hailo Dataflow Compiler 3.33 and Model Zoo 2.17 (`hailomz compile yolov8n --hw-arch
+   hailo8 --classes 2`). The ONNX comes from a newer Ultralytics release than the Model Zoo expects, so the six
+   detection-head convolutions are named explicitly as end nodes.
+3. **Quantise to INT8** using about **520 letterboxed calibration frames**: training frames by day and night,
+   morning-ball frames and Pi plane frames. Letterboxing
+   matters: squashing the 16:9 frame into 640×640 had dropped the ball's score from ~0.8 to ~0.5.
+4. **Compile** to a single-context `.hef` (4.5 MB) with non-maximum suppression on the chip.
+5. **Check and deploy.** Compare the quantised model with the PC model on the same frames, copy it to the Pi and
+   verify the md5. The Hailo and PC scores match.
 
 ### How I checked it was right
 
@@ -753,7 +773,7 @@ Every setting was tuned from a specific flight, not guessed:
 | Date (Nov 2026) | What happened |
 |---|---|
 | **22** | Launches from the dog, filmed on a phone. A 7-minute phone video of hand throws gives 5 plane flights to train **YOLO v1**. I design the **LQR + Kalman** guidance and the frame-difference tracker, and test both in simulation and on PC replays. |
-| **23–24** | The remote won't respond to the DAC: the throttle input turns out to be **floating**, and it is rewired. On the Pi camera, v1 finds the ball (98 % of frames) but **never the plane in flight**, so the tracker leads. |
+| **23–24** | The remote won't respond to the DAC: the throttle input turns out to be **floating**, and it is rewired. The model is compiled to `.hef` and runs on the Hailo. On the Pi camera, v1 finds the ball (98 % of frames) but **never the plane in flight**, so the tracker leads. |
 | **24, evening** | The first Pi-camera launches show the plane is visible for only **0.1–0.3 s**. The LQR needs the plane tracked all the way, so I drop it and rewrite the guidance as **window steering** (see [why the LQR couldn't work](#the-first-attempt-an-lqr-and-why-it-couldnt-work-here)). |
 | **24, night** | First guided flights. Three misses in 15 minutes each fix one setting (below). **First hit at 23:36 (F018)**, then 4 more that night. |
 | **25, day** | Daylight breaks things: the ball scores only 0.1–0.5, and motor vibration opens the window early. Same-day fixes: a robust aim (weak ball detections count only if the same box returns in 10 of 90 frames), a stricter kick detector, and the "boxes must shrink" rule. **4 daylight hits**, still on v1. That afternoon the day's footage trains **YOLO v2**. |
@@ -851,7 +871,7 @@ The video of all 12 hits, start to end, is at the [top of the page](#all-12-hits
 ## Tech stack
 
 - **Hardware:** Raspberry Pi 5, Hailo-8 AI HAT+, Pi Camera Module 3, GP8413 I²C DAC, Deep Robotics Lite3, RC paper-plane kit
-- **Software:** Python, OpenCV, Picamera2, Ultralytics YOLOv8, NumPy, gpiozero, smbus2
+- **Software:** Python, OpenCV, Picamera2, Ultralytics YOLOv8, Hailo Dataflow Compiler, NumPy, gpiozero, smbus2
 - **Design:** Fusion 360 (launcher and mount), PD tap controller (flown), state-space LQR/Kalman design and simulation (first attempt, not flown)
 
 ## What I learned
