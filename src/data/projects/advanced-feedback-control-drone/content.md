@@ -566,7 +566,9 @@ How it was trained:
 
 ![Each frame gets five lighting copies](resources/Pictures/advanced-feedback-control-drone/augment_copies.jpg)
 
-**How much training, on what.** Everything was trained on this laptop's **RTX 2050** (4 GB):
+**How much training, on what.** Starting from YOLOv8n weights pretrained by Ultralytics on COCO (about 59 million
+images seen), I fine-tuned the detector on my 5,088 frames. All of my training ran on this laptop's **RTX 2050**
+(4 GB):
 
 | Run | Training images | Epochs | Images seen | GPU time |
 |---|---|---|---|---|
