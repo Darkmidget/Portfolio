@@ -419,8 +419,8 @@ $$
   [How a tap is made](#how-a-tap-is-made-and-why-timing-matters) explains the pulse itself and why its timing
   matters.
 - **±3° deadband** and at most 4 taps. The code also blocks a tap in the opposite direction within the same
-  window, so it can't chase noise. The videos show the plane turning back once in 5 of the 12 hits, and those turns
-  are counted as taps the other way (see [Results](#results)).
+  window, so it can't chase noise. The videos show the plane turning back the other way in 5 of the 12 hits
+  (twice in F051 and F054), and those turns are counted as taps the other way (see [Results](#results)).
 
 ### The PD gains in the code
 
@@ -595,9 +595,10 @@ and not a held stick or a continuous command?
   so its length depended on the frame rate: a "30 ms" tap really lasted **67 ms** at 60 fps. Giving the pulse its
   own timer fixed the length: measured pulses are 30–32 ms.
 - **The window is only 1 s, and every delay uses it up.** The window runs from launch kick + 0.2 s to
-  kick + 1.2 s. Collecting 3 measurements takes about 0.1–0.2 s. The Pi adds an estimated **35 ms** between
-  the triggering frame and the DAC write (camera readout and ISP, plus a ~6 ms loop). Then the turn takes
-  **0.25 s** (0.13–0.30 s) to show in the video. YOLO runs in its own thread on the newest frame only, so the
+  kick + 1.2 s. Collecting 3 measurements takes about 0.1–0.2 s. From the frame that triggers a tap to the turn
+  showing in the video takes **0.25 s** (0.13–0.30 s). An estimated **35 ms** of that is inside the Pi, before
+  the DAC write (camera readout and ISP, plus a ~6 ms loop); the rest, about 0.215 s, is the radio, the roll and
+  the heading change. YOLO runs in its own thread on the newest frame only, so the
   flight loop never waits for it, and every decision uses camera timestamps rather than frame counts. This is
   also why the Pi draws no boxes and keeps logging light during a flight (see the disclaimer under
   [Sample flights](#sample-flights)).
@@ -815,7 +816,7 @@ Every setting was tuned from a specific flight, not guessed:
 | Setting | Value | Learned from |
 |---|---|---|
 | Degrees per tap | 10° | Two taps sized at 4.5° each turned the plane from 9° left to well right |
-| D gain $k_d$ | 0.1 s | 0.2 inflated early drift and once flipped the tap direction |
+| D gain $k_d$ | 0.1 s | At 0.2, early drift added a tap and caused an overshoot |
 | Min. measurements | 3 | With 2, the median of a good and a bad box gave a wrong-way tap |
 | Launch detection | 2 strongly changed frames | In daylight, motor vibration alone opened the window too early |
 | Boxes must shrink | ≥ 4 % per 0.1 s | Static edges and people by the doors caused false taps |
@@ -919,8 +920,9 @@ launch kick.
 - **27 taps in total**, all between kick + 0.28 s and kick + 1.19 s, inside the 1 s steering window. None come
   after it.
 - Never more than four taps in one flight, and one flight needed none.
-- In 5 flights the video shows the plane turning back the other way once after its first correction. The current
-  code has a no-reverse rule, so this is either a tap the other way or the plane's own correction. The video
+- In 5 flights the video shows the plane turning back the other way after its first correction (in F051 and F054
+  it then turns back again). The current code has a no-reverse rule, so each of these is either a tap the other
+  way or the plane's own correction. The video
   can't tell the two apart, and it is shown here as a tap.
 
 The video of all 12 hits, start to end, is at the [top of the page](#all-12-hits).
