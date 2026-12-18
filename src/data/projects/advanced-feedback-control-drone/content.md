@@ -1,3 +1,12 @@
+<video id="all-12-hits" width="100%" controls preload="metadata" poster="resources/Pictures/advanced-feedback-control-drone/all_12_hits_poster.jpg" style="border-radius: 8px; margin: 0 0 1rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/advanced-feedback-control-drone/all_12_hits.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+**All 12 hits, start to end, in real time (1:51).** Each run plays from aiming to impact, with the throttle and
+steering plots underneath. The boxes and taps are reconstructed from the video (see the disclaimer under
+[Sample flights](#sample-flights)).
+
 ## In a nutshell
 
 > A camera on a robot dog watches a paper plane right after launch, and a PD controller taps the plane's
@@ -8,11 +17,9 @@
 > and can be detected.
 > **Result: 12 balloon hits, by day and by night, with at most four 30 ms taps per flight.**
 
-![Steering window on a night flight: the plane starts left of the ball and one right tap turns it onto the ball line](resources/Pictures/advanced-feedback-control-drone/cover.jpg)
-
 ## The problem
 
-EPD 30.114 *Advanced Feedback & Control*, SUTD. We were given an RC paper-plane kit. The task:
+EPD 30.114 *Advanced Feedback & Control*, SUTD. The course provides an RC paper-plane kit. The task:
 
 1. Mount a camera on the robot dog (Deep Robotics Lite3).
 2. Launch the paper plane from the dog.
@@ -22,7 +29,7 @@ I guide it with a **PD controller** on the plane's heading error, measured by th
 
 ## The design goal: any plane, any colour
 
-The course brief asks every team *"How to make it visible during flight?"*. The easy answer is to paint the plane,
+The course brief asks *"How to make it visible during flight?"*. The easy answer is to paint the plane,
 add markers or pick a bright colour. I set a harder goal: **the system must not depend on how
 the plane is built or what colour it is.** The only things it needs from a plane are:
 
@@ -75,12 +82,18 @@ In practice:
 
 ## My role
 
-I did the whole system myself:
+What I worked on:
 
-- **Mechanical:** the launcher, the camera mount and how both sit on the dog (CAD in Fusion 360).
+- **Control design:** I started with a 4-state LQR and **dropped it** once real launches showed it couldn't
+  work here ([why](#the-first-attempt-an-lqr-and-why-it-couldnt-work-here)). The flown design is mine: steering
+  by taps, and the key idea of steering only in a short window while the plane is still visible, then flying
+  straight. I also set the main values: a 1 s window, 30 ms taps, the cruise throttle and the 5 s flight limit.
+  I built the code with Claude Code, which also suggested parts of the tuning, such as the median and drift terms
+  and the 10° per tap.
+- **Mechanical:** the camera mount, the Raspberry Pi mount and the launcher mount, the launcher's design and the
+  mechanism that launches the plane into flight (all CAD in Fusion 360), and the plane's design.
 - **Electronics:** wiring the Raspberry Pi to the RC remote through a DAC, the launcher trigger, and power.
 - **Vision:** training the YOLO model that finds the plane and the ball, plus a motion tracker for the plane.
-- **Control:** the observability analysis, the PD steering law, and tuning it flight by flight.
 - **Testing:** 12 hits, all recorded and turned into annotated videos.
 
 ## How it works
@@ -225,28 +238,7 @@ The printed parts, the rail and the electronics, as they came off the bench and 
 
 ### Launch tests
 
-Phone clips of the launcher firing, first from a chair on the bench set-up and then from the robot.
-
-**From a chair, close up.** The launcher fires and the phone follows the plane down the hall towards the balloon.
-
-<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-  <source src="resources/Videos/advanced-feedback-control-drone/bench_launch_closeup.mp4#t=0.1" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
-
-**From a chair, wide.** The same set-up seen from the side, with the laptop used to run the launch.
-
-<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-  <source src="resources/Videos/advanced-feedback-control-drone/bench_launch_wide.mp4#t=0.1" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
-
-**From the Lite3.** The plane is launched from the robot's back.
-
-<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-  <source src="resources/Videos/advanced-feedback-control-drone/lite3_launch_phone.mp4#t=0.1" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
+Phone clips of the launcher, in order: early tests from the robot and a walk around the course with the launcher on, then a launch from the robot, then launches from a chair on the bench set-up.
 
 **Early launch from the Lite3, from the side.** An early launcher test, fired from the robot while it is lying down.
 
@@ -266,6 +258,27 @@ Phone clips of the launcher firing, first from a chair on the bench set-up and t
 
 <video width="100%" controls preload="metadata" poster="resources/Pictures/advanced-feedback-control-drone/lite3_course_walk_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
   <source src="resources/Videos/advanced-feedback-control-drone/lite3_course_walk.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+**From the Lite3, 22 Nov.** A launch from the robot's back, filmed on a phone before any guidance existed. There is no balloon and no steering yet; footage from this session trained the first detector (v1).
+
+<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/advanced-feedback-control-drone/lite3_launch_phone.mp4#t=0.1" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+**From a chair, close up.** The launcher fires and the phone follows the plane down the hall towards the balloon.
+
+<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/advanced-feedback-control-drone/bench_launch_closeup.mp4#t=0.1" type="video/mp4">
+  Your browser does not support the video tag.
+</video>
+
+**From a chair, wide.** The same set-up seen from the side, with the laptop used to run the launch.
+
+<video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
+  <source src="resources/Videos/advanced-feedback-control-drone/bench_launch_wide.mp4#t=0.1" type="video/mp4">
   Your browser does not support the video tag.
 </video>
 
@@ -356,11 +369,38 @@ So the guidance **must converge within a short, fixed window**: measure while th
 straight at the balloon, then stop steering and let it fly straight. After that window nothing the camera sees
 is trusted.
 
-I first designed a continuous **4-state LQR with a Kalman filter** (fully controllable and observable on
-paper, 97–100 % hits in simulation). Its state was the plane's sideways offset **in metres** and its rate, which
-needs the distance, and it assumed the plane is tracked for the whole flight. The real camera footage proved both
-false. The window design needs **no distance at all**: the camera sits at the launch point, so the angle alone is
-the heading error. Designing for what is observable is what made the system hit.
+### The first attempt: an LQR, and why it couldn't work here
+
+My first controller was a textbook state-space design: a **4-state LQR with a Kalman filter**. The state was the
+plane's sideways and vertical offset from the camera-to-ball line, **in metres**, and their rates. The Riccati
+equation was solved in continuous time, so the gains didn't depend on the frame rate, and a modulator turned the
+continuous steering command into taps. On paper it was fully controllable and observable, and in simulation it hit
+the ball **97–100 %** of the time at 30 fps or more.
+
+It would not work on the real plane, for four reasons:
+
+1. **It needs distance, and one camera can't measure distance well.** An offset in metres is the angle times the
+   distance, and the only source of distance is how big the plane looks. That is uncertain by about ±0.8 m at 5 m
+   and ±2.8 m at the balloon (figure above). The filter's state would rest on its worst measurement.
+2. **It needs to see the plane for the whole flight.** The simulation assumed the plane is tracked all the way to
+   the balloon. In reality it is sharp for only 0.1–0.3 s and can't be measured past about 7 m. For most of the
+   flight the Kalman filter would only be predicting, with no measurements: an open-loop guess dressed up as
+   feedback. The simulation itself shows how much it depends on measurements: 100 % hits at 30 fps, 53 % at
+   5 fps, 7 % with no steering.
+3. **Its plant model could not be measured in time.** The gains depend on how the plane's sideways motion
+   responds to the stick. Those parameters needed in-flight step tests and stayed placeholders. The real plane
+   also has no gyro, varies from launch to launch, and yaws left when the throttle drops.
+4. **It steers late, where steering is worth least.** A continuous loop keeps correcting throughout the flight.
+   But a late correction barely moves the impact point (see *An early tap is worth more*), while late
+   measurements are the noisiest. In PC replays it sent 5–7 taps per flight, against at most four for the window
+   design.
+
+**What replaced it: the PD window controller on the angle alone.** The camera sits at the launch point, so the
+angle *is* the heading error. That needs no distance and no plant model beyond "one tap ≈ 10°", and all the
+steering happens while the plane is big and close. The LQR code is still in the project (`steer_mode: tap`) but
+was **not used for any of the 12 hits**. It only ran in PC replays of the 22 Nov phone video, and in one early Pi run (24 Nov 21:17)
+that recorded no video and sent no taps.
+Designing for what is observable is what made the system hit.
 
 ## The PD controller
 
@@ -376,10 +416,114 @@ $$
 - **D on drift.** $k_d = 0.1$ s, from a line fitted through the last 0.2 s. It can change *how much* to steer,
   never *which way*.
 - **Taps, not a held stick.** One 30 ms tap turns the plane about **10°**, so the P gain is "one tap per 10°".
-  The next section explains how a tap is made and why its timing matters.
+  [How a tap is made](#how-a-tap-is-made-and-why-timing-matters) explains the pulse itself and why its timing
+  matters.
 - **±3° deadband** and at most 4 taps. The code also blocks a tap in the opposite direction within the same
-  window, so it can't chase noise. The videos show the plane turning back once in 5 of the 12 hits, and those turns
-  are counted as taps the other way (see [Results](#results)).
+  window, so it can't chase noise. The videos show the plane turning back the other way in 5 of the 12 hits
+  (twice in F051 and F054), and those turns are counted as taps the other way (see [Results](#results)).
+
+### The PD gains in the code
+
+The flown controller is `steer_mode: window` in `guidance/config.yaml`, implemented in `guidance/window_steer.py`.
+These are its PD settings:
+
+| Setting | Value | Role |
+|---|---|---|
+| `deg_per_tap` | **10°** | **P gain.** One tap per 10° of heading error: $K_p = 1/10$ tap per degree |
+| `kd_s` | **0.1 s** | **D gain.** Adds 0.1 s × the drift rate (°/s) to the error |
+| `deadband_deg` | 3° | No tap inside ±3°. The 2 m ball spans about ±3.8° at 15 m |
+| `d_span_s` | 0.2 s | The drift rate is a straight-line fit through the last 0.2 s of measurements |
+| `rate_max_dps` | 60°/s | Cap on the drift rate the D term may use |
+| `max_taps` | 4 | Most taps in one steering window |
+| `min_meas` | 3 | Clean frames needed before the first tap |
+
+**What each term does:**
+
+- **P: where the plane is pointing.** The error is the **median** of the plane's angles from the ball, because a
+  single frame can be off by about ±4° (blur, a clipped box). $K_p$ sets how hard the plane is turned for a given
+  error.
+- **D: where it is heading next.** $\hat e = e + 0.1\,\text{s} \times \text{rate}$ is the error extrapolated
+  0.1 s ahead, so a plane drifting further off is corrected earlier. Both 24 Nov night flights drifted left at
+  about 10°/s while they could be seen.
+- **The safety clamp.** If the D term would flip the sign of the error, $\hat e$ is set to 0. D can change how
+  much the plane is steered, never which way.
+
+**How the two gains were tuned, from the comments in `config.yaml`:**
+
+- **P: 4.5° → 10° per tap**, after the 23:28 flight (F017). The controller assumed a tap turned the plane 4.5°, so
+  it sent two taps for 9° left, and the plane ended up well right of the ball. A tap really turns it about 10°.
+  So $K_p$ went from 1/4.5 to 1/10 tap per degree. The next flight, F018, was the first hit.
+- **D: 0.2 s → 0.1 s**, also from the 23:28 flight. At 0.2 s, the early drift while the plane was still dropping
+  close to the camera inflated the error, which added a tap and caused an overshoot.
+
+**An example where D changes the decision:** the plane is 4° **right** of the ball and drifting further right at
+15°/s.
+
+- **P only:** 4° is outside the deadband but less than half a tap (5°), so there is **no tap**.
+- **With D:** $\hat e = 4 + 0.1 \times 15 = 5.5°$, at least half a tap, so the controller sends **one left tap**.
+
+(The first-attempt LQR also had PD structure: its gain matrix reads as steer = −2.0·$s_x$ − 1.03·$v_x$ on the
+sideways offset in metres and its rate. It runs only in `steer_mode: tap`, which was not flown.)
+
+### How P and D set the number and timing of the taps
+
+**P and D never change how long a tap is.** Every tap is the same 30 ms pulse. What P and D decide is **how many**
+taps are sent and **when**. This is the rule in `window_steer.py`, run on every camera frame inside the window:
+
+1. **P: where the plane is pointing.** $e$ is the median of *all* the plane angles accepted since the window
+   opened. Nothing happens until there are at least 3.
+2. **D: where it is drifting.** The drift rate is the slope of a straight line fitted through the angles of the
+   last 0.2 s (at least 3 of them, spanning at least 30 ms), capped at ±60°/s. The corrected error is
+   $\hat e = e + 0.1\,\text{s} \times \text{rate}$, so D adds at most ±6°. If D would flip the sign of $e$,
+   $\hat e$ is set to 0.
+3. **Subtract what was already sent.** Each tap already sent counts as 10° of correction:
+   $\text{owed} = -\hat e - 10^\circ \times \text{taps sent}$.
+4. **Tap only if all of these hold:**
+   - what is left, $|\hat e + 10^\circ \times \text{taps}|$, is outside the ±3° deadband;
+   - what is owed is at least half a tap, 5°;
+   - fewer than 4 taps have gone out;
+   - it isn't the opposite direction to earlier taps;
+   - the previous tap is finished: 30 ms pulse plus 70 ms at centre.
+5. **Send** one 30 ms pulse towards the ball on its own timer, then the stick returns to 1.65 V.
+
+What that means for the taps:
+
+- **Duration and hold are fixed settings, not PD outputs.** In the code the pulse length (`tap_s`, 30 ms) and
+  the centred hold after it (`gap_s`, 70 ms) are constants in `config.yaml`. Neither the P term nor the D term
+  changes them. I tuned both by hand from flights: the tap was 50 ms before, the hold 150 ms. The gain lives in
+  the *count*, not the length: the 10° per tap was measured for 30 ms pulses only. A pulse whose length changed
+  with the error would turn the plane by amounts that were never measured.
+- **Count:** about $|\hat e| / 10^\circ$, rounded. 5–15° gives one tap, 15–25° two, up to four.
+- **When the first tap comes:** on the first frame with 3 clean measurements, about 0.1–0.2 s into the window,
+  if $\hat e$ is already past the thresholds. If not, the check repeats on every frame until the window closes.
+  A tap can come later, when more measurements move the median or the drift builds up.
+- **Spacing:** the taps of one correction go out back to back, one per cycle. The earliest is 100 ms apart, in
+  practice the next frame after that (about 117 ms at 60 fps). A two-tap correction is done in about 0.12 s, four
+  taps in about 0.35 s.
+- **What D does to timing and count:**
+  - drifting **further off** makes $\hat e$ bigger, so a tap comes **earlier**, before the median alone gets
+    there, or one **extra** tap is added;
+  - drifting **back** towards the ball makes $\hat e$ smaller, so there are **fewer or later** taps, or none,
+    but never a wrong-way tap;
+  - because D is capped at ±6°, it changes the count by one tap at most.
+- **Why the two terms work together:** P, on a median of the whole window, reacts slowly but outvotes bad boxes.
+  D, on only the last 0.2 s, reacts fast. P decides the bulk of the correction; D is the early warning.
+
+Worked examples (− = plane left of the ball, so the taps are to the right):
+
+| Median $e$ (P) | Drift | D term | $\hat e$ | Taps |
+|---|---|---|---|---|
+| −4° | none | 0° | −4° | **none**: owes less than half a tap |
+| −4° | −20°/s (drifting further left) | −2° | −6° | **1 R**: D makes it tap |
+| −8° | none | 0° | −8° | **1 R** |
+| −8° | +40°/s (drifting back) | +4° | −4° | **none**: D holds it off |
+| −12° | none | 0° | −12° | **1 R** |
+| −12° | −40°/s (drifting further left) | −4° | −16° | **2 R**: D adds a tap |
+| −2° | +60°/s | would flip the sign | 0° | **none**: D may not reverse P |
+
+The 10° per tap is booked the moment a tap is sent, not when the turn shows. The turn appears in the video only
+about 0.25 s later, so the next few measurements still show the old heading. Counting taps as delivered stops the
+controller from sending the same correction twice.
 
 The angle $\theta$ comes from the plane's box, found as explained in the next section.
 
@@ -419,9 +563,9 @@ and not a held stick or a continuous command?
 - **The plane steadies itself.** It has no gyro or stabiliser, but after a short pulse it banks, turns and **levels
   out by itself** with the stick centred. A tap therefore gives a fixed heading change, and no counter-command is
   needed to stop the turn.
-- **A tap is repeatable; a held stick isn't.** A held stick keeps the plane turning at a rate that changes with
-  speed, battery and launch. A fixed 30 ms pulse gives a fixed, measurable turn of about **10°**, which is the
-  controller's whole plant model.
+- **A tap has one measured effect.** A fixed 30 ms pulse gave a turn of about **10°** in flight, and that one
+  number is the controller's whole plant model. A held stick, or pulses of varying length, would have needed
+  their effect measured at every length; that was never done.
 - **Few, large corrections suit a short window.** With only about 1 s of good measurements, a handful of discrete
   corrections, each with a known effect, can be finished and checked inside the window. On the 12 hits that took
   **27 taps in total, never more than four in a flight**.
@@ -430,10 +574,9 @@ and not a held stick or a continuous command?
 
 ### How one tap is formed
 
-1. **Decide.** Inside the window, once at least 3 clean measurements exist, the PD law gives the heading error
-   $\hat e_\psi$. The controller subtracts what earlier taps already corrected (10° each). It sends a tap if
-   what is still owed is at least half a tap (5°), the error is outside the ±3° deadband, and fewer than 4 taps
-   have gone out. The direction is towards the ball: plane left of the ball means a right tap.
+1. **Decide.** The PD law decides whether a tap is due and which way, as described in
+   [How P and D set the number and timing of the taps](#how-p-and-d-set-the-number-and-timing-of-the-taps).
+   Plane left of the ball means a right tap.
 2. **Deflect the stick.** The Pi writes VOUT0 of the GP8413 DAC over I²C: **2.8 V for right, 0.5 V for left**.
    VOUT0 is wired where the remote's steering potentiometer used to be, so the remote sees the stick pushed fully
    to one side.
@@ -445,18 +588,17 @@ and not a held stick or a continuous command?
 5. **The plane responds.** The remote transmits the pulse, and the plane rolls, changes heading by about 10°, and
    levels out by itself.
 
-So the number of taps is the P term rounded to whole taps: an error of 5–15° gives one tap, 15–25° gives two,
-and so on, up to four.
-
 ### Why timing matters
 
-- **The pulse length is the gain.** The turn scales with how long the stick is held. In early tests the tap
-  was timed by camera frames, and a "30 ms" tap really lasted **67 ms** at 60 fps, more than twice as long. The
-  gain then depended on the frame rate. Giving the pulse its own timer fixed it: measured pulses are 30–32 ms.
+- **Every tap must be the same length.** The 10° per tap was measured for 30 ms pulses only; how the turn
+  changes with a longer or shorter pulse was never measured. In early tests the tap was timed by camera frames,
+  so its length depended on the frame rate: a "30 ms" tap really lasted **67 ms** at 60 fps. Giving the pulse its
+  own timer fixed the length: measured pulses are 30–32 ms.
 - **The window is only 1 s, and every delay uses it up.** The window runs from launch kick + 0.2 s to
-  kick + 1.2 s. Collecting 3 measurements takes about 0.1–0.2 s. The Pi adds about **35 ms** between the
-  triggering frame and the DAC write (camera readout and ISP, plus a ~6 ms loop). Then the turn takes
-  **0.25 s** (0.13–0.30 s) to show in the video. YOLO runs in its own thread on the newest frame only, so the
+  kick + 1.2 s. Collecting 3 measurements takes about 0.1–0.2 s. From the frame that triggers a tap to the turn
+  showing in the video takes **0.25 s** (0.13–0.30 s). An estimated **35 ms** of that is inside the Pi, before
+  the DAC write (camera readout and ISP, plus a ~6 ms loop); the rest, about 0.215 s, is the radio, the roll and
+  the heading change. YOLO runs in its own thread on the newest frame only, so the
   flight loop never waits for it, and every decision uses camera timestamps rather than frame counts. This is
   also why the Pi draws no boxes and keeps logging light during a flight (see the disclaimer under
   [Sample flights](#sample-flights)).
@@ -512,7 +654,10 @@ the balloon if it flew straight from now. That is the standard guidance error
   constant, because the plane flies straight. With no control, a 10° start misses by 2.6 m.
 - **Hit rate.** Across initial errors of ±20°, the model hits the balloon **79 %** of the time with the PD taps,
   against **17 %** without control (only starts within ±3° hit).
-- **The cost of whole taps.** The saw-tooth in the right panel is quantisation. The actuator only gives whole
+
+  <p align="center"><img src="resources/Pictures/advanced-feedback-control-drone/hit_rate.png" alt="Bar chart of the model's hit rate across initial errors of ±20°: 79 % with the PD taps, 17 % with no control" style="max-width: 460px; width: 100%;"></p>
+
+- **The cost of whole taps.** The saw-tooth in the bottom-right panel of the convergence figure is quantisation. The actuator only gives whole
   10° steps, so an error just past half a tap (around 4–5° or 13–15°) can leave up to 5° uncorrected. Beyond
   ±20°, four taps aren't enough.
 - **The D term on the first frames.** Near 0°, the average result stays inside the balloon. But a drift rate
@@ -521,8 +666,8 @@ the balloon if it flew straight from now. That is the standard guidance error
 
 ## Training the plane and ball detector
 
-One **YOLOv8n** network (640×640, two classes: `plane` and `ball`) runs on the Hailo-8
-in ~10–13 ms per frame. Off-the-shelf models couldn't do this job: YOLO-World found the white plane in 1 of
+One **YOLOv8n** network (640×640, two classes: `plane` and `ball`), compiled to **INT8 for the Hailo-8**,
+runs in ~10–13 ms per frame. Off-the-shelf models couldn't do this job: YOLO-World found the white plane in 1 of
 16 frames.
 
 ### Three rounds, each fixing the last field test's failure
@@ -563,7 +708,9 @@ How it was trained:
 
 ![Each frame gets five lighting copies](resources/Pictures/advanced-feedback-control-drone/augment_copies.jpg)
 
-**How much training, on what.** Everything was trained on this laptop's **RTX 2050** (4 GB):
+**How much training, on what.** Starting from YOLOv8n weights pretrained by Ultralytics on COCO (about 59 million
+images seen), I fine-tuned the detector on my 5,088 frames. All of my training ran on this laptop's **RTX 2050**
+(4 GB):
 
 | Run | Training images | Epochs | Images seen | GPU time |
 |---|---|---|---|---|
@@ -574,6 +721,23 @@ How it was trained:
 
 Each "image seen" is a different random variant (mosaic, scale and colour), so the network never sees the same
 picture twice. Every one of them goes back to **5,088 real frames**.
+
+### From PyTorch to the Hailo-8 (.hef)
+
+The Pi's CPU would need 100+ ms per YOLO frame, far too slow for a 60 fps loop. The **Hailo-8 AI HAT+** (26 TOPS)
+runs it in ~10–13 ms, but only as a compiled `.hef` file. Like the rest of the code, the conversion scripts were
+written and run with Claude Code:
+
+1. **Export** the trained YOLOv8n from PyTorch to **ONNX** (Ultralytics, 640×640).
+2. **Parse** it with the Hailo Dataflow Compiler 3.33 and Model Zoo 2.17 (`hailomz compile yolov8n --hw-arch
+   hailo8 --classes 2`). The ONNX comes from a newer Ultralytics release than the Model Zoo expects, so the six
+   detection-head convolutions are named explicitly as end nodes.
+3. **Quantise to INT8** using about **520 letterboxed calibration frames**: training frames by day and night,
+   morning-ball frames and Pi plane frames. Letterboxing
+   matters: squashing the 16:9 frame into 640×640 had dropped the ball's score from ~0.8 to ~0.5.
+4. **Compile** to a single-context `.hef` (4.5 MB) with non-maximum suppression on the chip.
+5. **Check and deploy.** Compare the quantised model with the PC model on the same frames, copy it to the Pi and
+   verify the md5. The Hailo and PC scores match.
 
 ### How I checked it was right
 
@@ -588,6 +752,19 @@ picture twice. Every one of them goes back to **5,088 real frames**.
 ![Ground-truth labels across day and night footage](resources/Pictures/advanced-feedback-control-drone/labels_sheet.jpg)
 
 ![YOLOv8n v4 training curves](resources/Pictures/advanced-feedback-control-drone/v4_training_curves.png)
+
+**How to read the v4 training curves:**
+
+- **Top row: the training pictures.** The mistakes on the pictures the model learns from keep falling, so it keeps
+  getting better at the practice material.
+- **Bottom row and right-hand panels: footage held back for testing.** Here the scores were already high at the
+  first round (about 95 % precision and mAP50) and stayed level, without improving.
+- **Why:** v4 continued from v2, which was already good, so there was little left to gain. Training stopped
+  automatically after 25 rounds without beating round 1, and kept the round-1 version. That is the model that
+  flew.
+- **The wobble:** the test footage is a single night clip, so a few hard frames move the scores a lot.
+- **Combined scores:** these curves count plane and ball together. The per-object figures above (ball 0.99,
+  plane 0.98) come from a separate evaluation run.
 
 ## Sample flights
 
@@ -639,7 +816,7 @@ Every setting was tuned from a specific flight, not guessed:
 | Setting | Value | Learned from |
 |---|---|---|
 | Degrees per tap | 10° | Two taps sized at 4.5° each turned the plane from 9° left to well right |
-| D gain $k_d$ | 0.1 s | 0.2 inflated early drift and once flipped the tap direction |
+| D gain $k_d$ | 0.1 s | At 0.2, early drift added a tap and caused an overshoot |
 | Min. measurements | 3 | With 2, the median of a good and a bad box gave a wrong-way tap |
 | Launch detection | 2 strongly changed frames | In daylight, motor vibration alone opened the window too early |
 | Boxes must shrink | ≥ 4 % per 0.1 s | Static edges and people by the doors caused false taps |
@@ -653,9 +830,9 @@ Every setting was tuned from a specific flight, not guessed:
 
 | Date (Nov 2026) | What happened |
 |---|---|
-| **22** | First launch from the dog, filmed on a phone. A 7-minute phone video of hand throws gives 5 plane flights to train **YOLO v1**. I design the **LQR + Kalman** guidance and the frame-difference tracker, and test both in simulation and on PC replays. |
-| **23–24** | The remote won't respond to the DAC: the throttle input turns out to be **floating**, and it is rewired. On the Pi camera, v1 finds the ball (98 % of frames) but **never the plane in flight**, so the tracker leads. |
-| **24, evening** | The first Pi-camera launches show the plane is visible for only **0.1–0.3 s**. The LQR's assumption is dead, so I rewrite the guidance as **window steering**. |
+| **22** | Launches from the dog, filmed on a phone. A 7-minute phone video of hand throws gives 5 plane flights to train **YOLO v1**. I design the **LQR + Kalman** guidance and the frame-difference tracker, and test both in simulation and on PC replays. |
+| **23–24** | The remote won't respond to the DAC: the throttle input turns out to be **floating**, and it is rewired. The model is compiled to `.hef` and runs on the Hailo. On the Pi camera, v1 finds the ball (98 % of frames) but **never the plane in flight**, so the tracker leads. |
+| **24, evening** | The first Pi-camera launches show the plane is visible for only **0.1–0.3 s**. The LQR needs the plane tracked all the way, so I drop it and rewrite the guidance as **window steering** (see [why the LQR couldn't work](#the-first-attempt-an-lqr-and-why-it-couldnt-work-here)). |
 | **24, night** | First guided flights. Three misses in 15 minutes each fix one setting (below). **First hit at 23:36 (F018)**, then 4 more that night. |
 | **25, day** | Daylight breaks things: the ball scores only 0.1–0.5, and motor vibration opens the window early. Same-day fixes: a robust aim (weak ball detections count only if the same box returns in 10 of 90 frames), a stricter kick detector, and the "boxes must shrink" rule. **4 daylight hits**, still on v1. That afternoon the day's footage trains **YOLO v2**. |
 | **26** | **YOLO v4**: more Pi launches, morning light, hard negatives. The final venue has a **blue** balloon that the model was never trained on, and it still aims on it. |
@@ -676,14 +853,6 @@ came from a specific miss. The clips below show four of them, in order.
 > These past flights are shown **video only**: the Pi's camera with YOLO boxes drawn afterwards. They have no taps
 > reconstructed from the video, so no taps or throttle are drawn. The fix after each flight is the change recorded in
 > the controller's config.
-
-**22 Nov: the first launch.** Filmed on a phone, before any guidance existed. There is no balloon and no steering
-yet. Footage from this session trained the first detector (v1).
-
-<video width="100%" controls preload="metadata" poster="resources/Pictures/advanced-feedback-control-drone/first_launch_phone_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-  <source src="resources/Videos/advanced-feedback-control-drone/first_launch_phone.mp4" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
 
 **24 Nov 23:15, F014: passes right of the balloon.** The controller acted on only 2 measurements. When one of them
 was a bad box, their median (the average of a good and a bad box) pointed the wrong way. **Fix:** at least 3
@@ -751,23 +920,18 @@ launch kick.
 - **27 taps in total**, all between kick + 0.28 s and kick + 1.19 s, inside the 1 s steering window. None come
   after it.
 - Never more than four taps in one flight, and one flight needed none.
-- In 5 flights the video shows the plane turning back the other way once after its first correction. The current
-  code has a no-reverse rule, so this is either a tap the other way or the plane's own correction. The video
+- In 5 flights the video shows the plane turning back the other way after its first correction (in F051 and F054
+  it then turns back again). The current code has a no-reverse rule, so each of these is either a tap the other
+  way or the plane's own correction. The video
   can't tell the two apart, and it is shown here as a tap.
 
-**All 12 hits, start to end, in real time.** Each run plays from aiming to impact, with the throttle and steering
-plots underneath. As noted above, the boxes and taps are reconstructed from the video.
-
-<video width="100%" controls preload="metadata" poster="resources/Pictures/advanced-feedback-control-drone/all_12_hits_poster.jpg" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
-  <source src="resources/Videos/advanced-feedback-control-drone/all_12_hits.mp4" type="video/mp4">
-  Your browser does not support the video tag.
-</video>
+The video of all 12 hits, start to end, is at the [top of the page](#all-12-hits).
 
 ## Tech stack
 
 - **Hardware:** Raspberry Pi 5, Hailo-8 AI HAT+, Pi Camera Module 3, GP8413 I²C DAC, Deep Robotics Lite3, RC paper-plane kit
-- **Software:** Python, OpenCV, Picamera2, Ultralytics YOLOv8, NumPy, gpiozero, smbus2
-- **Design:** Fusion 360 (launcher and mount), state-space LQR/Kalman design and simulation, PD tap controller
+- **Software:** Python, OpenCV, Picamera2, Ultralytics YOLOv8, Hailo Dataflow Compiler, NumPy, gpiozero, smbus2
+- **Design:** Fusion 360 (launcher and mount), PD tap controller (flown), state-space LQR/Kalman design and simulation (first attempt, not flown)
 
 ## What I learned
 
