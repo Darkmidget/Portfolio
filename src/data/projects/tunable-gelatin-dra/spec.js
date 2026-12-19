@@ -14,7 +14,7 @@ const PROJECT_tunable_gelatin_dra = {
   ],
   thumbnail: "resources/Pictures/gelatin-dra/thumbnail.jpg",
   date: "2024",
-  summary: "A journey exploring the possibility of creating a gelatin with a tunable dielectric constant for the purpose of making a durable, 75% smaller Dielectric Resonating Antenna (DRA).",
+  summary: "A tunable-dielectric gelatin hydrogel used to build a 75% smaller Dielectric Resonator Antenna (DRA) for wearables, measured at -20.74 dB at 900 MHz.",
   featured: true,
   links: {
     github: "",
@@ -30,6 +30,19 @@ const PROJECT_tunable_gelatin_dra = {
     "Size Reduction": "75% smaller vs traditional DRA",
     "Simulation Tool": "CST Studio Suite",
     "Primary Goal": "Soft-matter biocompatible RF for wearables"
+  },
+  resume: {
+    roles: ["semiconductor-rf", "multidisciplinary"],
+    org: "Tunable Gelatin Dielectric Resonator Antenna (DRA)",
+    roleTitle: "RF & Materials Researcher",
+    period: "2024",
+    bullets: [
+      {
+        lead: "Miniaturized 900 MHz Wearable DRA",
+        text: "Simulated in CST Studio Suite and fabricated a tunable hydrogel (κ ≈ 67) 900 MHz DRA achieving -20.74 dB S11, 1.929 dBi gain, 63 MHz bandwidth, and 75% size reduction.",
+        roles: ["semiconductor-rf", "multidisciplinary"]
+      }
+    ]
   },
   contentFile: "src/data/projects/tunable-gelatin-dra/content.md"
 };

@@ -1,10 +1,8 @@
-> LendAh — Bridging Generations, Investing in the Future.
-
 ## Problem Statement
-Many developed nations hold a large portion of national wealth in the accounts of single retirees and older generations. These funds frequently sit stagnant in low-yield accounts, reducing capital circulation and limiting resources available to younger generations who face rising education costs and liquidity constraints.
+A large share of national wealth sits in low-yield accounts belonging to retirees. That capital circulates little, while students face rising education costs and limited access to funding.
 
 ## The Solution
-LendAh is a social-fintech platform that unlocks stagnant capital by connecting wealthy retirees with university students. Retirees can fund educational milestones and provide mentorship; students receive accessible funding tied to verified progress updates.
+LendAh is a social-fintech platform connecting retirees with university students. Retirees fund educational milestones and offer mentorship; students receive funding tied to verified progress updates.
 
 ## Project Status
 This project has ended. Activities concluded in 2020.
@@ -27,4 +25,4 @@ This project has ended. Activities concluded in 2020.
 - Monitoring: Amazon CloudWatch (system health and anomaly detection)
 
 ## Economic & Social Impact
-LendAh aims to re-circulate dormant capital into education, easing student financial burdens and stimulating economic activity. It also provides retirees with purpose and social connection through mentorship and measurable impact.
+The design goal was to move dormant capital into education, easing students' finances, while giving retirees a mentorship role with visible outcomes.

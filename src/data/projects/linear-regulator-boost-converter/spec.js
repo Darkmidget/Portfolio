@@ -6,7 +6,7 @@ const PROJECT_linear_regulator_boost_converter = {
   tags: ["Power Electronics", "Simulation", "Linear Regulator", "Boost Converter", "LTSpice", "PCB", "High Current", "Protection Circuits", "EMI Damping", "Bang-Bang Control"],
   thumbnail: "resources/Pictures/linear-regulator-boost-converter/cover.png",
   date: "2026",
-  summary: "Design, simulate and build a high-current dual-rail linear voltage regulator and a boost converter. Features a robust bang-bang configuration for unconditional stability, active thermal protection, and a detailed 4-layer PCB evolution from NMOS to PMOS topologies.",
+  summary: "High-current dual-rail linear regulator and PMOS bang-bang boost converter (~$7.50 BOM) with 4-layer PCB, active thermal protection, and 30A amp-limiter.",
   featured: true,
   links: {
     github: "",
@@ -23,6 +23,19 @@ const PROJECT_linear_regulator_boost_converter = {
     "Passive Performance": "8A sustained (> 5 mins)",
     "Active Performance": "30A max limit (with forced-air cooling)",
     "Debugging Tools": "Logic Analyzer & Digital Microscope"
+  },
+  resume: {
+    roles: ["embedded-hw"],
+    org: "Power Electronics — Linear Regulator & Boost Converter",
+    roleTitle: "Hardware & PCB Designer",
+    period: "2026",
+    bullets: [
+      {
+        lead: "High-Current Power & Protection",
+        text: "Designed and built a PMOS-driven bang-bang boost converter and dual-rail linear regulator (~$7.50 BOM) with RC EMI damping, active thermal monitoring, and 30A amp-limiter cutoff (8A passive sustained, 30A forced-air).",
+        roles: ["embedded-hw"]
+      }
+    ]
   },
   contentFile: "src/data/projects/linear-regulator-boost-converter/content.md"
 };

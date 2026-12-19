@@ -3,10 +3,10 @@ const PROJECT_toilet_cleaning_robot = {
   title: "Toilet Cleaning Robot",
   status: "completed",
   category: "Work / Internship",
-  tags: ["ROS2 Humble", "MPPI", "Model Predictive Control", "Groot2", "PyTrees", "Gazebo", "Digital Twin", "Sensor Optimization", "Perception", "Manipulation", "Toolpath Generation", "Behavior Trees", "3D Point Cloud Processing", "Semantic Mapping", "Frontier Navigation", "Strategic Positioning", "Claude AI", "Hardware Integration"],
+  tags: ["ROS2 Humble", "MPPI", "Behavior Trees", "Gazebo", "Digital Twin"],
   thumbnail: "resources/Pictures/toilet-cleaning-robot/cover.png",
   date: "2025",
-  summary: "High-performance navigation stack using ROS2 and MPPI with behavior-tree decision logic and a Gazebo digital twin.",
+  summary: "Autonomy stack for a toilet-cleaning robot: Gazebo digital twin, frontier exploration, MPPI navigation and toolpath generation, built before the hardware existed.",
   featured: true,
   links: {
     github: "",

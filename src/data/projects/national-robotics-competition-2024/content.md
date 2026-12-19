@@ -1,21 +1,21 @@
 ## Executive Summary
-I led my team to a 1st Place finish in the 2024 National Robotics Competition by rethinking the standard approach to autonomous navigation. While most teams relied on complex sensor arrays, we developed a "High-Speed Minimalist" workflow for the Smorphi — a unique robot utilizing a Tetris-based architecture capable of shape-shifting into various polyomino configurations to maximize area coverage.
+I led my team to 1st Place in the autonomous and pilot categories at the 2024 National Robotics Competition. Most teams used sensor-laden navigation; we ran the Smorphi — a Tetris-like robot that reconfigures into different polyomino shapes to cover area — on open-loop commands alone, with no encoders or sensors on the robot.
 
 ## Technical Innovations
 
-- **Zero-Sensor Autonomous Logic:** Challenged the necessity of hardware complexity by bypassing wheel encoders and sensors entirely. We focused on high-precision open-loop command execution to prioritize speed and deployment efficiency.
+- **Zero-Sensor Autonomous Logic:** We bypassed wheel encoders and sensors and relied on calibrated open-loop command execution. This traded closed-loop accuracy for setup speed, and it was enough to win because the arena layout was known only on competition day and runs were short.
 
-- **1:1 Path-Mapping Application:** Built a custom application to draw the 1:1 layout of the arena (map was revealed on competition day). The app translated visual paths into precise movement command sequences for the Smorphi, dramatically shortening setup time.
+- **1:1 Path-Mapping Application:** I built an app to draw the arena layout at 1:1 scale (the map was revealed on competition day). It converted drawn paths into movement command sequences for the Smorphi, cutting setup from hours to minutes.
 
-- **Dynamic Shape-Shifting:** Optimized the robot's Tetris-like transformations to navigate tight corners and maximize cleaned area, ensuring full coverage in record time.
+- **Shape-Shifting:** We sequenced the robot's transformations to navigate tight corners and maximise cleaned area within the time limit.
 
-- **Pilot-Operator Communication Bridge:** Designed a communication protocol focused on cognitive load management that filtered and relayed only mission-critical information to the driver during the piloted segment.
+- **Pilot-Operator Communication Bridge:** I designed the driver comms for the piloted segment: a filtered feed carrying only mission-critical information, to keep the driver's cognitive load low.
 
 ## Key Results
 
-- **Rank:** 1st Place in autonomous and pilot category.
-- **Efficiency:** Reduced programming/setup time from hours to minutes using the custom mapping interface.
-- **Reliability:** Demonstrated that a minimalist software-first approach can outperform sensor-heavy hardware under time pressure.
+- **Rank:** 1st Place in the autonomous and pilot categories.
+- **Setup time:** From hours to minutes, using the custom mapping interface.
+- **Result:** A sensor-free, software-only approach won the event under time pressure.
 
 ## Tech
 

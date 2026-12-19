@@ -4,7 +4,7 @@ const PROJECT_lendah = {
   status: "completed",
   category: "Social Fintech",
   tags: ["AWS", "Serverless", "Fintech", "Education", "Social Impact"],
-  thumbnail: "", // add resources/Pictures/lendah/cover.jpg and put the path here
+  thumbnail: "resources/Pictures/lendah/cover.svg", // add resources/Pictures/lendah/cover.jpg and put the path here
   date: "2020",
   summary: "Bridging generations by enabling retirees to finance and mentor university students.",
   featured: false,

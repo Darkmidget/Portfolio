@@ -19,7 +19,7 @@ const PROJECT_discrete_opamp = {
   thumbnailFit: "contain",
   date: "2026",
   summary:
-    "Design, simulation, and physical breadboard hardware implementation of a 4-stage discrete BJT audio amplifier running on ±9V rails to drive an 8Ω load. Features a differential input pair with active mirror load, complementary common-emitter VAS, emitter follower driver, and a Class AB push-pull output stage with global negative feedback.",
+    "4-stage discrete BJT audio power amplifier on ±9V rails driving an 8 Ω load (>30 gain, 30 Hz–1.5 MHz passband), simulated in LTSpice and breadboard-tested.",
   featured: true,
   links: {
     github: "",
@@ -38,6 +38,19 @@ const PROJECT_discrete_opamp = {
     "Static Power Dissipation": "0.85 W measured (0.044A on +9V, 0.050A on -9V, < 0.2W target not met)",
     "Active Components": "2N3904 (NPN), 2N3906 (PNP), 2N2222 (NPN), BC337-25, BC327-25, BC140, BC137 / BC160",
     "Simulation Tool": "LTSpice"
+  },
+  resume: {
+    roles: ["embedded-hw", "semiconductor-rf"],
+    org: "Analog Electronics — Discrete BJT Audio Amplifier",
+    roleTitle: "Analog Circuit Designer",
+    period: "2026",
+    bullets: [
+      {
+        lead: "4-Stage Discrete BJT Amplifier",
+        text: "Simulated in LTSpice and breadboard-prototyped a ±9V 4-stage discrete BJT amplifier (differential pair, VAS, emitter follower, Class AB push-pull) driving an 8 Ω load with >30 voltage gain and 30 Hz–1.5 MHz passband.",
+        roles: ["embedded-hw", "semiconductor-rf"]
+      }
+    ]
   },
   contentFile: "src/data/projects/discrete-opamp/content.md"
 };

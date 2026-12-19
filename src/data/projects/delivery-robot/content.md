@@ -20,7 +20,7 @@ Autonomous delivery robot developed during polytechnic studies. The project comb
 - **Cross-Disciplinary Integration**: Successfully combined software, electronics, and mechanical design despite the team coming from diverse, non-robotics backgrounds.
 - **Professional Impact**: Delivered a functional prototype capable of autonomous return-to-base maneuvers after reaching a target location.
 
-## Journey, Leadership & Team
+## Team & Leadership
 
 This was a collaborative student project that emphasized iterative prototyping, real-time sensor processing, and system integration.
 

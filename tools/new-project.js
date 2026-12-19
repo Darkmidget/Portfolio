@@ -56,6 +56,14 @@ const spec = `const ${varName} = {
     "Duration": "",
     "Key Result": ""
   },
+  // Optional: used by tools/build-resume-context.js and resume.html
+  // resume: {
+  //   roles: ["robotics", "embedded-hw"],
+  //   org: ${JSON.stringify(title)},
+  //   roleTitle: "",
+  //   period: "${year}",
+  //   bullets: [{ lead: "", text: "", roles: ["robotics"] }]
+  // },
   contentFile: "src/data/projects/${id}/content.md"
 };
 if (typeof window !== 'undefined') window.${varName} = ${varName};

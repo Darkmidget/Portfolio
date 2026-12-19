@@ -1,0 +1,303 @@
+/* Owner-only 1-page Resume Builder & Print Stylesheet */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #18181b;
+  color: #e4e4e7;
+}
+
+.resume-workspace {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  min-height: 100vh;
+}
+
+/* ─── Control Sidebar (hidden on print) ─── */
+.resume-controls {
+  background: #111113;
+  border-right: 1px solid #27272a;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-y: auto;
+  max-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.resume-controls h1 {
+  font-size: 1rem;
+  margin: 0;
+  color: #fafafa;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #a1a1aa;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.control-group select,
+.control-group input[type="text"] {
+  background: #27272a;
+  color: #fafafa;
+  border: 1px solid #3f3f46;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+}
+
+.checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.checkbox-list label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #d4d4d8;
+  cursor: pointer;
+}
+
+.fit-badge {
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.fit-badge.ok {
+  background: #052e16;
+  color: #86efac;
+  border: 1px solid #166534;
+}
+
+.fit-badge.warn {
+  background: #451a03;
+  color: #fcd34d;
+  border: 1px solid #92400e;
+}
+
+.control-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.btn-resume {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #3f3f46;
+  background: #27272a;
+  color: #fafafa;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-resume.primary {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.btn-resume:hover {
+  filter: brightness(1.1);
+}
+
+.status-msg {
+  font-size: 0.78rem;
+  color: #a1a1aa;
+  min-height: 1.1em;
+  text-align: center;
+}
+
+/* ─── Paper Preview (Matches Sample Resume) ─── */
+.resume-preview-area {
+  padding: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-y: auto;
+}
+
+.resume-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: #ffffff;
+  color: #000000;
+  padding: 10mm 13mm;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-size: 9.8pt;
+  line-height: 1.24;
+}
+
+.cv-header {
+  text-align: center;
+  margin-bottom: 6pt;
+}
+
+.cv-name {
+  font-size: 15.5pt;
+  font-weight: 700;
+  letter-spacing: 0.3pt;
+  margin: 0 0 2pt 0;
+}
+
+.cv-contact {
+  font-size: 9.2pt;
+  line-height: 1.25;
+}
+
+.cv-contact a {
+  color: #0563c1;
+  text-decoration: underline;
+}
+
+.cv-section {
+  margin-top: 6pt;
+}
+
+.cv-section-title {
+  font-size: 10pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  border-bottom: 1.2pt solid #000000;
+  padding-bottom: 1pt;
+  margin: 0 0 3.5pt 0;
+}
+
+.cv-profile {
+  margin: 0;
+  text-align: left;
+}
+
+.cv-entry {
+  margin-bottom: 4.5pt;
+}
+
+.cv-entry-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8pt;
+}
+
+.cv-entry-org {
+  font-weight: 700;
+}
+
+.cv-entry-loc {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cv-entry-role {
+  font-weight: 700;
+}
+
+.cv-entry-date {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cv-bullets {
+  margin: 1.5pt 0 0 0;
+  padding-left: 14pt;
+}
+
+.cv-bullets li {
+  margin-bottom: 1.5pt;
+}
+
+.cv-award-group {
+  margin-bottom: 2.5pt;
+}
+
+.cv-award-title {
+  font-weight: 700;
+}
+
+.cv-skills-line {
+  margin: 0 0 1.5pt 0;
+}
+
+/* ─── Print Rules ─── */
+@page {
+  size: A4;
+  margin: 8mm 11mm;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .resume-controls {
+    display: none !important;
+  }
+
+  .resume-workspace {
+    display: block;
+  }
+
+  .resume-preview-area {
+    padding: 0;
+  }
+
+  .resume-sheet {
+    width: 100%;
+    min-height: auto;
+    padding: 0;
+    box-shadow: none;
+    font-size: 9pt;
+    line-height: 1.18;
+  }
+
+  .cv-header {
+    margin-bottom: 4pt;
+  }
+
+  .cv-name {
+    font-size: 14.5pt;
+  }
+
+  .cv-section {
+    margin-top: 4.5pt;
+  }
+
+  .cv-section-title {
+    font-size: 9.5pt;
+    margin-bottom: 2.5pt;
+  }
+
+  .cv-entry {
+    margin-bottom: 3pt;
+  }
+
+  .cv-bullets li {
+    margin-bottom: 1pt;
+  }
+}

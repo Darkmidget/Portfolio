@@ -4,9 +4,9 @@ const PROJECT_portfolio_website = {
   status: "in-progress",
   category: "Web Dev",
   tags: ["HTML", "CSS", "JavaScript"],
-  thumbnail: "",
+  thumbnail: "resources/og-image.png",
   date: "2025",
-  summary: "Personal portfolio website to showcase projects and track development progress. Built with vanilla web technologies, hosted on GitHub Pages.",
+  summary: "This portfolio site: plain HTML, CSS and JavaScript with no build step, hosted on GitHub Pages.",
   featured: false,
   links: {
     github: "https://github.com/Darkmidget/Portfolio",

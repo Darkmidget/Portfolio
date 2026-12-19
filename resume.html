@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resume Builder | Vincent Ho</title>
+  <link rel="icon" href="resources/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="src/css/pages/resume.css">
+</head>
+
+<body>
+  <div class="resume-workspace">
+    <aside class="resume-controls">
+      <h1>Resume Builder</h1>
+
+      <div class="control-group">
+        <label for="role-select">Target Role</label>
+        <select id="role-select"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="phone-input">Phone (local only, not in git)</label>
+        <input id="phone-input" type="text" placeholder="+65 83080646">
+      </div>
+
+      <div class="control-group">
+        <label>Sections</label>
+        <div class="checkbox-list">
+          <label><input type="checkbox" id="opt-projects" checked> Include Projects</label>
+          <label><input type="checkbox" id="opt-secondary"> Include Secondary School</label>
+          <label><input type="checkbox" id="opt-global"> Include Global Exposure</label>
+        </div>
+      </div>
+
+      <div class="control-group" id="project-toggles-wrap">
+        <label>Projects</label>
+        <div class="checkbox-list" id="project-toggles"></div>
+      </div>
+
+      <div id="fit-badge" class="fit-badge ok">Checking page fit…</div>
+
+      <div class="control-actions">
+        <button id="btn-copy-ai" class="btn-resume">Copy AI Context (Markdown)</button>
+        <button id="btn-print" class="btn-resume primary">Print / Save PDF</button>
+        <a href="index.html" class="btn-resume" style="text-align:center;text-decoration:none;">Back to Portfolio</a>
+        <div id="status-msg" class="status-msg"></div>
+      </div>
+    </aside>
+
+    <main class="resume-preview-area">
+      <article id="resume-sheet" class="resume-sheet"></article>
+    </main>
+  </div>
+
+  <script src="src/data/career.js"></script>
+  <script src="src/data/projects/loader.js"></script>
+  <script>
+    (function () {
+      let rolesConfig = [];
+      let currentRole = null;
+      let selectedProjectIds = new Set();
+
+      const roleSelect = document.getElementById('role-select');
+      const phoneInput = document.getElementById('phone-input');
+      const optProjects = document.getElementById('opt-projects');
+      const optSecondary = document.getElementById('opt-secondary');
+      const optGlobal = document.getElementById('opt-global');
+      const projectToggles = document.getElementById('project-toggles');
+      const sheet = document.getElementById('resume-sheet');
+      const fitBadge = document.getElementById('fit-badge');
+      const statusMsg = document.getElementById('status-msg');
+
+      const params = new URLSearchParams(window.location.search);
+      const savedPhone = params.get('nophone') === '1' ? '' : (localStorage.getItem('resume_phone') || '');
+      phoneInput.value = savedPhone;
+
+      function matchesRole(itemRoles, roleId) {
+        if (!Array.isArray(itemRoles) || itemRoles.length === 0) return true;
+        return itemRoles.includes('all') || itemRoles.includes(roleId);
+      }
+
+      function applyRolePreset(roleId) {
+        currentRole = rolesConfig.find(r => r.id === roleId) || rolesConfig[0];
+        if (!currentRole) return;
+        optProjects.checked = (currentRole.maxProjects || 0) > 0;
+        optSecondary.checked = Boolean(currentRole.includeSecondarySchool);
+        optGlobal.checked = Boolean(currentRole.includeGlobalExposure);
+        selectedProjectIds = new Set((currentRole.featuredProjects || []).slice(0, currentRole.maxProjects || 3));
+        renderProjectToggles();
+        renderSheet();
+      }
+
+      function renderProjectToggles() {
+        const all = PORTFOLIO_DATA.projects.filter(p => p.resume);
+        projectToggles.innerHTML = all.map(p => {
+          const checked = selectedProjectIds.has(p.id) ? 'checked' : '';
+          return `<label><input type="checkbox" data-pid="${p.id}" ${checked}> ${p.title}</label>`;
+        }).join('');
+        projectToggles.querySelectorAll('input[data-pid]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            if (cb.checked) selectedProjectIds.add(cb.dataset.pid);
+            else selectedProjectIds.delete(cb.dataset.pid);
+            renderSheet();
+          });
+        });
+      }
+
+      function renderSheet() {
+        if (!currentRole) return;
+        const roleId = currentRole.id;
+        const c = CAREER_DATA.contact;
+        const phone = phoneInput.value.trim();
+        const profile = CAREER_DATA.profiles[currentRole.profileKey] || CAREER_DATA.profiles.multidisciplinary;
+
+        const edu = CAREER_DATA.education.filter(ed => {
+          if (ed.id === 'huayi') return optSecondary.checked;
+          return matchesRole(ed.roles, roleId);
+        });
+
+        const exp = CAREER_DATA.experience
+          .filter(e => matchesRole(e.roles, roleId))
+          .map(e => ({ ...e, bullets: (e.bullets || []).filter(b => matchesRole(b.roles, roleId)) }));
+
+        const projects = optProjects.checked
+          ? PORTFOLIO_DATA.projects.filter(p => selectedProjectIds.has(p.id))
+          : [];
+
+        const leadership = CAREER_DATA.leadership
+          .filter(l => matchesRole(l.roles, roleId))
+          .map(l => ({ ...l, bullets: (l.bullets || []).filter(b => matchesRole(b.roles, roleId)) }));
+
+        const awards = CAREER_DATA.awards
+          .map(g => {
+            if (g.category === 'Global Exposure' && !optGlobal.checked) return null;
+            const items = (g.items || []).filter(it => matchesRole(it.roles, roleId));
+            return items.length ? { category: g.category, items } : null;
+          })
+          .filter(Boolean);
+
+        const skillLines = (currentRole.skillCategories || []).map(cat => {
+          const items = PORTFOLIO_DATA.skills
+            .filter(s => s.category === cat && matchesRole(s.roles, roleId))
+            .map(s => s.name);
+          return items.length ? `<p class="cv-skills-line"><strong>${cat}:</strong> ${items.join(', ')}</p>` : '';
+        }).join('');
+
+        sheet.innerHTML = `
+          <header class="cv-header">
+            <h1 class="cv-name">${c.fullName}</h1>
+            <div class="cv-contact">
+              E: <a href="mailto:${c.email}">${c.email}</a> |
+              LI: <a href="${c.linkedinUrl}" target="_blank">${c.linkedin}</a> |
+              W: <a href="${c.portfolioUrl}" target="_blank">${c.portfolio}</a>
+              ${phone ? `<br>M: ${phone}` : ''}
+            </div>
+          </header>
+
+          <section class="cv-section">
+            <h2 class="cv-section-title">Profile</h2>
+            <p class="cv-profile">${profile.summary}</p>
+          </section>
+
+          <section class="cv-section">
+            <h2 class="cv-section-title">Education</h2>
+            ${edu.map(ed => `
+              <div class="cv-entry">
+                <div class="cv-entry-row"><span class="cv-entry-org">${ed.institution}</span><span class="cv-entry-loc">${ed.location}</span></div>
+                <div class="cv-entry-row"><span>${ed.degree}</span><span class="cv-entry-date">${ed.period}</span></div>
+                ${ed.bullets.length ? `<ul class="cv-bullets">${ed.bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+              </div>
+            `).join('')}
+          </section>
+
+          <section class="cv-section">
+            <h2 class="cv-section-title">Work Experience</h2>
+            ${exp.map(e => `
+              <div class="cv-entry">
+                <div class="cv-entry-row"><span class="cv-entry-org">${e.company}</span><span class="cv-entry-loc">${e.location}</span></div>
+                <div class="cv-entry-row"><span class="cv-entry-role">${e.role}</span><span class="cv-entry-date">${e.period}</span></div>
+                <ul class="cv-bullets">${e.bullets.map(b => `<li>${b.lead ? `<strong>${b.lead}:</strong> ` : ''}${b.text}</li>`).join('')}</ul>
+              </div>
+            `).join('')}
+          </section>
+
+          ${projects.length ? `
+          <section class="cv-section">
+            <h2 class="cv-section-title">Projects</h2>
+            ${projects.map(p => {
+              const r = p.resume || {};
+              const bullets = (r.bullets || []).filter(b => matchesRole(b.roles, roleId));
+              const list = bullets.length ? bullets : [{ lead: '', text: p.summary }];
+              return `
+                <div class="cv-entry">
+                  <div class="cv-entry-row"><span class="cv-entry-org">${r.org || p.title}${r.roleTitle ? ` — ${r.roleTitle}` : ''}</span><span class="cv-entry-date">${r.period || p.date}</span></div>
+                  <ul class="cv-bullets">${list.map(b => `<li>${b.lead ? `<strong>${b.lead}:</strong> ` : ''}${b.text}</li>`).join('')}</ul>
+                </div>
+              `;
+            }).join('')}
+          </section>` : ''}
+
+          <section class="cv-section">
+            <h2 class="cv-section-title">Co-Curricular Activities</h2>
+            ${leadership.map(l => `
+              <div class="cv-entry">
+                <div class="cv-entry-row"><span class="cv-entry-org">${l.organization}</span><span class="cv-entry-loc">${l.location}</span></div>
+                <div class="cv-entry-row"><span class="cv-entry-role">${l.role}</span><span class="cv-entry-date">${l.period}</span></div>
+                <ul class="cv-bullets">${l.bullets.map(b => `<li>${b.text}</li>`).join('')}</ul>
+              </div>
+            `).join('')}
+          </section>
+
+          <section class="cv-section">
+            <h2 class="cv-section-title">Awards &amp; Activities</h2>
+            ${awards.map(g => `
+              <div class="cv-award-group">
+                <div class="cv-award-title">${g.category}:</div>
+                ${g.items.length === 1 && g.category !== 'Global Exposure'
+                  ? `<div>${g.items[0].text}</div>`
+                  : `<ul class="cv-bullets">${g.items.map(i => `<li>${i.text}</li>`).join('')}</ul>`}
+              </div>
+            `).join('')}
+          </section>
+
+          <section class="cv-section">
+            <h2 class="cv-section-title">Skills</h2>
+            ${skillLines}
+          </section>
+        `;
+
+        // 1-page A4 fit check (~1122px at 96dpi, minus 20mm print margins ≈ 1046px)
+        requestAnimationFrame(() => {
+          const maxH = 1050;
+          const h = sheet.scrollHeight;
+          if (h <= maxH) {
+            fitBadge.className = 'fit-badge ok';
+            fitBadge.textContent = `Fits 1 page (${h}px / ${maxH}px)`;
+          } else {
+            fitBadge.className = 'fit-badge warn';
+            fitBadge.textContent = `Overflow: +${h - maxH}px (trim items)`;
+          }
+        });
+      }
+
+      function buildAiContextText() {
+        const roleId = currentRole.id;
+        const c = CAREER_DATA.contact;
+        const profile = CAREER_DATA.profiles[currentRole.profileKey] || CAREER_DATA.profiles.multidisciplinary;
+        const lines = [
+          `# Resume Context: ${currentRole.label}`,
+          `Name: ${c.fullName} | Email: ${c.email} | LinkedIn: ${c.linkedin} | Portfolio: ${c.portfolio}`,
+          '',
+          `## Profile\n${profile.summary}`,
+          '',
+          '## Selected Projects'
+        ];
+        PORTFOLIO_DATA.projects.filter(p => selectedProjectIds.has(p.id)).forEach(p => {
+          lines.push(`- **${p.title}** (${p.date}): ${p.summary}`);
+          (p.resume?.bullets || []).forEach(b => lines.push(`  - ${b.lead ? b.lead + ': ' : ''}${b.text}`));
+        });
+        return lines.join('\n');
+      }
+
+      window.__onProjectsLoaded = async function () {
+        const res = await fetch('src/data/roles.json', { cache: 'no-cache' });
+        const json = await res.json();
+        rolesConfig = json.roles || [];
+        roleSelect.innerHTML = rolesConfig.map(r => `<option value="${r.id}">${r.label}</option>`).join('');
+        roleSelect.addEventListener('change', () => applyRolePreset(roleSelect.value));
+        phoneInput.addEventListener('input', () => {
+          localStorage.setItem('resume_phone', phoneInput.value);
+          renderSheet();
+        });
+        [optProjects, optSecondary, optGlobal].forEach(el => el.addEventListener('change', renderSheet));
+        document.getElementById('btn-print').addEventListener('click', () => window.print());
+        document.getElementById('btn-copy-ai').addEventListener('click', async () => {
+          await navigator.clipboard.writeText(buildAiContextText());
+          statusMsg.textContent = 'Copied AI context to clipboard.';
+          setTimeout(() => { statusMsg.textContent = ''; }, 2500);
+        });
+        const requestedRole = params.get('role');
+        const initialRole = rolesConfig.some(r => r.id === requestedRole) ? requestedRole : rolesConfig[0]?.id;
+        if (initialRole) roleSelect.value = initialRole;
+        applyRolePreset(initialRole);
+      };
+    })();
+  </script>
+</body>
+
+</html>

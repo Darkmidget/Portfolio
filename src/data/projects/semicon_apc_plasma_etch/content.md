@@ -6,7 +6,7 @@ During the Semicon Tech Zoomer Bootcamp, our team addressed a key fabrication bo
 
 ## Group 9 Proposal: Smart Closed-Loop Monitoring
 
-We proposed a Hybrid Metrology Framework that links "Cause" (plasma) with "Effect" (wafer profile) enabling a quasi-direct monitoring approach.
+We proposed a hybrid metrology framework linking the plasma "cause" to the wafer-profile "effect", so process drift can be caught without pulling wafers for inspection.
 
 ![Group 9 Closed-Loop Monitoring Framework Proposal](resources/Pictures/semicon_apc_plasma_etch/poster.png)
 
@@ -17,7 +17,7 @@ We proposed a Hybrid Metrology Framework that links "Cause" (plasma) with "Effec
   - QMS (Exhaust Gas) — byproduct concentration to infer etch rate
 - **ML-driven Correlation Models**: Use high-frequency sensor streams to predict Critical Dimension (CD) and etch depth without wafer removal (virtual metrology). This enables real-time APC to save wafers otherwise destined for scrap.
 
-## Technical Deep Dive: Plasma Dry Etching
+## Background: Plasma Dry Etching
 
 - **Process**: RF power ionizes CF₄/SF₆/Ar mixtures to achieve anisotropic etching via ion bombardment and chemical reactions (RIE).
 - **Challenges**: Plasma-induced thermal flux can change material properties and cause undercutting; temperature-sensitive monitoring is critical to detect these drifts early.

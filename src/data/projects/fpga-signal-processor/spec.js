@@ -21,6 +21,19 @@ const PROJECT_fpga_signal_processor = {
     "Interfaces": "UART, Custom SPI",
     "Status": "Completed"
   },
+  resume: {
+    roles: ["embedded-hw", "software-ai"],
+    org: "SUTD Digital Systems — FPGA Signal Processor",
+    roleTitle: "FPGA & Embedded Developer",
+    period: "2026",
+    bullets: [
+      {
+        lead: "Verilog Hardware Acceleration",
+        text: "Designed and implemented an FPGA-based hardware random seed generator and native Verilog Conway's Game of Life (V2), evolving from a FeatherWing M4 + C++ UART/SPI prototype (V1) in Xilinx Vivado.",
+        roles: ["embedded-hw", "software-ai"]
+      }
+    ]
+  },
   contentFile: "src/data/projects/fpga-signal-processor/content.md"
 };
 if (typeof window !== 'undefined') window.PROJECT_fpga_signal_processor = PROJECT_fpga_signal_processor;

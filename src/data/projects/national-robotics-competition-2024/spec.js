@@ -21,6 +21,19 @@ const PROJECT_national_robotics_competition_2024 = {
     "Key Innovations": "Minimalist workflow, Shape-shifting coverage",
     "Operator UI": "Cognitive Load Filtered Communication Bridge"
   },
+  resume: {
+    roles: ["robotics", "embedded-hw", "multidisciplinary"],
+    org: "National Robotics Competition (NRC) 2024",
+    roleTitle: "1st Place — Autonomous & Pilot",
+    period: "2024",
+    bullets: [
+      {
+        lead: "1st Place (Autonomous & Pilot)",
+        text: "Won 1st Place in both Smorphi Pilot and Autonomous challenges using a zero-sensor open-loop path-mapping architecture and custom 1:1 path-mapping tool.",
+        roles: ["robotics", "embedded-hw", "multidisciplinary"]
+      }
+    ]
+  },
   contentFile: "src/data/projects/national-robotics-competition-2024/content.md"
 };
 if (typeof window !== 'undefined') window.PROJECT_national_robotics_competition_2024 = PROJECT_national_robotics_competition_2024;

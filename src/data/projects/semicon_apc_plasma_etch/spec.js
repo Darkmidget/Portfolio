@@ -21,6 +21,19 @@ const PROJECT_semicon_apc_plasma_etch = {
     "APC Strategy": "ML-driven Closed-Loop Correction",
     "Key Competency": "Virtual Metrology & Digital Twins"
   },
+  resume: {
+    roles: ["semiconductor-rf"],
+    org: "Semicon Tech Zoomer — Plasma Etch APC",
+    roleTitle: "Process & Virtual Metrology Engineer",
+    period: "2025",
+    bullets: [
+      {
+        lead: "Hybrid Virtual Metrology & APC",
+        text: "Designed a closed-loop ML-driven Advanced Process Control (APC) framework for RIE plasma etch linking OES, RF impedance, and QMS exhaust signals to wafer outcomes.",
+        roles: ["semiconductor-rf"]
+      }
+    ]
+  },
   contentFile: "src/data/projects/semicon_apc_plasma_etch/content.md"
 };
 if (typeof window !== 'undefined') window.PROJECT_semicon_apc_plasma_etch = PROJECT_semicon_apc_plasma_etch;

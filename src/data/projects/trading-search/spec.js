@@ -4,7 +4,7 @@ const PROJECT_trading_search = {
   status: "planning",
   category: "Finance",
   tags: ["Python", "Data Analysis"],
-  thumbnail: "",
+  thumbnail: "resources/Pictures/trading-search/cover.svg",
   date: "2025",
   summary: "Research project exploring trading analysis tools and search algorithms for financial data.",
   featured: false,

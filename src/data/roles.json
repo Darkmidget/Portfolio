@@ -1,0 +1,106 @@
+{
+  "roles": [
+    {
+      "id": "multidisciplinary",
+      "label": "Multidisciplinary Engineer",
+      "profileKey": "multidisciplinary",
+      "skillCategories": [
+        "Robotics & Autonomy",
+        "Electronics & Hardware Design",
+        "Embedded Systems & IoT",
+        "Design & Engineering Tools",
+        "Semiconductor & RF"
+      ],
+      "featuredProjects": [
+        "lite3-robot-dog-ros2",
+        "firefighter-display",
+        "sand-e-beach-cleaning-robot"
+      ],
+      "maxProjects": 0,
+      "includeSecondarySchool": true,
+      "includeGlobalExposure": true
+    },
+    {
+      "id": "robotics",
+      "label": "Robotics & Autonomy",
+      "profileKey": "robotics",
+      "skillCategories": [
+        "Robotics & Autonomy",
+        "Embedded Systems & IoT",
+        "Software & AI",
+        "Design & Engineering Tools"
+      ],
+      "featuredProjects": [
+        "lite3-robot-dog-ros2",
+        "advanced-feedback-control-drone",
+        "sand-e-beach-cleaning-robot",
+        "national-robotics-competition-2024"
+      ],
+      "maxProjects": 3,
+      "includeSecondarySchool": false,
+      "includeGlobalExposure": false
+    },
+    {
+      "id": "embedded-hw",
+      "label": "Embedded Systems & Hardware",
+      "profileKey": "embedded-hw",
+      "skillCategories": [
+        "Embedded Systems & IoT",
+        "Electronics & Hardware Design",
+        "Design & Engineering Tools",
+        "Robotics & Autonomy"
+      ],
+      "featuredProjects": [
+        "fpga-signal-processor",
+        "linear-regulator-boost-converter",
+        "discrete-opamp",
+        "firefighter-display",
+        "self-powered-iot-forest-monitoring-sensor"
+      ],
+      "maxProjects": 3,
+      "includeSecondarySchool": false,
+      "includeGlobalExposure": false
+    },
+    {
+      "id": "semiconductor-rf",
+      "label": "Semiconductor, TCAD & RF",
+      "profileKey": "semiconductor-rf",
+      "skillCategories": [
+        "Semiconductor & RF",
+        "Electronics & Hardware Design",
+        "Design & Engineering Tools",
+        "Software & AI"
+      ],
+      "featuredProjects": [
+        "sic-vdmos-tcad",
+        "semicon-apc-plasma-etch",
+        "tunable-gelatin-dra",
+        "discrete-opamp"
+      ],
+      "maxProjects": 3,
+      "includeSecondarySchool": false,
+      "includeGlobalExposure": false
+    },
+    {
+      "id": "software-ai",
+      "label": "Software & AI Systems",
+      "profileKey": "software-ai",
+      "skillCategories": [
+        "Software & AI",
+        "Robotics & Autonomy",
+        "Embedded Systems & IoT",
+        "Design & Engineering Tools"
+      ],
+      "featuredProjects": [
+        "lite3-robot-dog-ros2",
+        "advanced-feedback-control-drone",
+        "trading-search",
+        "lendah",
+        "portfolio-website"
+      ],
+      "maxProjects": 3,
+      "includeSecondarySchool": false,
+      "includeGlobalExposure": false
+    }
+  ]
+}

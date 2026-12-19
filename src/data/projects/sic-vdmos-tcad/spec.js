@@ -16,7 +16,7 @@ const PROJECT_sic_vdmos_tcad = {
   thumbnail: "resources/Pictures/sic-vdmos-tcad/grp_photo.jpeg",
   date: "2026",
   summary:
-    "TCAD numerical simulation and parametric optimization of a high-voltage 4H-SiC Vertical Double-Diffused MOSFET (VDMOS) using Silvaco Atlas/DeckBuild. Investigated the physics trade-offs of P-body epi doping modification (5e16 to 3e16 cm⁻³), achieving a 7.20% reduction in threshold voltage (V_th) and lower on-resistance while maintaining an 1.85 kV breakdown voltage.",
+    "Silvaco TCAD optimization of a 4H-SiC VDMOS: P-body doping tuning cut V_th by 7.20% and lowered R_DS(on) while maintaining 1.85 kV breakdown.",
   featured: true,
   links: {
     github: "",
@@ -36,6 +36,19 @@ const PROJECT_sic_vdmos_tcad = {
     "Channel Length (L_ch)": "0.213 µm",
     "P-Well Junction Depth": "1.843 µm",
     "JFET Region Width": "0.840 µm (Half-cell = 0.42 µm)"
+  },
+  resume: {
+    roles: ["semiconductor-rf"],
+    org: "4H-SiC VDMOS TCAD Simulation",
+    roleTitle: "Semiconductor Device Engineer",
+    period: "2026",
+    bullets: [
+      {
+        lead: "Silvaco TCAD Doping Optimization",
+        text: "Simulated and optimized a 4H-SiC VDMOS in Silvaco Atlas/DeckBuild; tuned P-body epi doping (5e16 to 3e16 cm⁻³) to cut V_th by 7.20% (3.830 V to 3.564 V) and lower R_DS(on) while holding 1.85 kV breakdown.",
+        roles: ["semiconductor-rf"]
+      }
+    ]
   },
   contentFile: "src/data/projects/sic-vdmos-tcad/content.md"
 };

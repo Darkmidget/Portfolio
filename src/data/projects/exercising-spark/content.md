@@ -1,6 +1,6 @@
 ## Overview
 
-Exercising Spark is a community-driven mobile application designed to combat sedentary lifestyles by connecting residents within the same HDB neighborhood for fitness activities. The app helps users find exercise companions, fostering both physical health and social integration within the community.
+Exercising Spark is a mobile app that connects people in the same HDB neighbourhood who want to exercise together. It helps users find companions for workouts based on location and shared interests.
 
 ## The Problem
 
@@ -8,11 +8,11 @@ Many people are less active due to lack of motivation or companions. Finding lik
 
 ## Key Features
 
-- **Location-Based Matchmaking:** Custom search radius (e.g., up to 15km) to discover nearby users interested in exercising.
+- **Location-Based Matchmaking:** A configurable search radius (up to 15 km) finds nearby users who want to exercise.
 - **Real-Time Global Chat:** Coordinate meetups and discuss fitness goals in real-time using Firebase Realtime Database.
 - **Personalized Profiles:** Users list preferred exercises, gender, and a short bio to find compatible partners.
 - **Interactive Maps:** Google Maps integration for location detection and visualizing nearby activity hubs.
-- **Integrated Sports Resource:** Built-in Web View for searching sports-related information and activity ideas.
+- **Sports Resources:** A built-in web view for searching activity ideas and sports information.
 
 ## Technical Implementation
 
@@ -23,4 +23,4 @@ Many people are less active due to lack of motivation or companions. Finding lik
 
 ## Impact
 
-Exercising Spark lowers the barrier to a healthy lifestyle by making companionship accessible and encouraging social bonding through shared sporting interests.
+The app lowers the barrier to regular exercise by making it easy to find a partner nearby who shares your schedule and interests.

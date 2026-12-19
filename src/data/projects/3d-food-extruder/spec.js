@@ -4,7 +4,7 @@ const PROJECT_3d_food_extruder = {
   status: "completed",
   category: "Robotics",
   tags: ["Arduino", "3D Printing", "Upcycling", "Embedded"],
-  thumbnail: "",
+  thumbnail: "resources/Pictures/3d-food-extruder/cover.svg",
   date: "2019",
   summary: "An upcycling system that converts surplus produce into printable food paste and 3D-prints custom edible shapes.",
   featured: false,

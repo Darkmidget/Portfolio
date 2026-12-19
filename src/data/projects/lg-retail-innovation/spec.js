@@ -6,7 +6,7 @@ const PROJECT_lg_retail_innovation = {
   tags: ["Retail", "Design", "In-store", "UX", "Visual Merchandising"],
   thumbnail: "resources/Pictures/lg-retail-innovation/cover.png",
   date: "2020",
-  summary: "Low-infrastructure, high-impact shelf design intervention to improve visibility and workflow for LG Foods in Singapore supermarkets.",
+  summary: "Low-cost shelf redesign for LG Foods: matte black shelving and shopper-flow placement to improve product visibility and restocking in Singapore supermarkets.",
   featured: true,
   links: {
     github: "",

@@ -1,10 +1,10 @@
 ## Project Overview (V1: Dual-Board Controller)
 
-This project showcases the design and implementation of an end-to-end hardware system: a biometric-seeded cellular automata generator. The system integrates an **Adafruit FeatherWing M4** controller and an **FPGA-based Hardware Randomizer**. 
+This project is a biometric-seeded cellular automata generator built from two boards: an **Adafruit FeatherWing M4** controller and an **FPGA hardware randomizer**. The V2 revision later moved everything onto a single FPGA.
 
 When a fingerprint image is captured, the FeatherWing M4 processes it into a condensed, concise format (since raw fingerprint images are too large for direct transit) and transmits it to the FPGA. The FPGA runs custom randomization algorithms to generate a high-entropy 16-bit random seed (0 to 65535) and returns it over a custom **UART serial protocol**. The FeatherWing M4 then receives this hardware-generated seed to initialize a high-performance **Conway's Game of Life** simulation, rendering the evolving cellular patterns in real-time onto an attached TFT graphics screen.
 
-The project seamlessly integrates hardware description languages (Verilog RTL), custom microcontroller firmware (C++), statistical validation, serial communication, and 3D CADD enclosure prototyping.
+The work spans Verilog RTL, C++ microcontroller firmware, statistical validation of the random source, a custom serial protocol, and a 3D-modelled enclosure.
 
 ![RNG and Game of Life Hardware Enclosure Prototype](resources/Pictures/fpga-signal-processor/rendered.png)
 
@@ -23,7 +23,7 @@ The video below demonstrates the fully integrated system in action. When a finge
 
 ## Biometric Seed-Generation & Hardware Loop
 
-To achieve truly organic and unique seed initialization for Conway's Game of Life, the system utilizes a **closed-loop biometric hardware pipeline** between the Adafruit FeatherWing M4 and the FPGA. The entire data flow operates in a highly optimized sequence:
+To seed Conway's Game of Life differently on every run, the system runs a **closed-loop biometric pipeline** between the Adafruit FeatherWing M4 and the FPGA:
 
 ```mermaid
 graph TD
@@ -48,10 +48,10 @@ graph TD
 ```
 
 ### Detailed Execution Flow
-1. **Biometric Capture & Image Compression:** The system receives the fingerprint image. Because a raw fingerprint image file size is too massive to transmit efficiently within microsecond constraints, the FeatherWing M4 runs a preprocessing algorithm to compress and pack the key structural properties into a condensed, highly concise format.
+1. **Biometric Capture & Image Compression:** A raw fingerprint image is too large to send over UART in the available time, so the FeatherWing M4 preprocesses it and packs the key structural properties into a small packet.
 2. **UART Transmission to FPGA:** The FeatherWing M4 transmits this concise biometric representation over the custom UART serial bridge to the FPGA registers.
-3. **Hardware Randomization:** The FPGA serves as a dedicated hardware co-processor. It passes the incoming fingerprint signature through high-performance Verilog-implemented scrambling algorithms, mixing it with high-frequency hardware clock sampling to produce an incredibly chaotic state.
-4. **Seed Extraction:** This scrambled state is mapped to a secure 16-bit address register, yielding an integer seed ranging from **0 to 65535**.
+3. **Hardware Randomization:** The FPGA passes the fingerprint data through Verilog scrambling logic, mixed with high-frequency clock sampling, to produce a high-entropy state.
+4. **Seed Extraction:** The scrambled state maps to a 16-bit register, giving an integer seed in the range **0 to 65535**.
 5. **UART Seed Return:** The FPGA returns this 16-bit seed value back to the FeatherWing M4 via the serial handshake channel.
 6. **Game of Life Rendering:** The FeatherWing M4 receives the seed, instantly initializes the cellular automata grid using the unique biometric seed value, and begins rendering the evolving cell generations dynamically onto the TFT screen.
 
@@ -64,13 +64,13 @@ As the lead electronics and systems integration developer on this project, my co
 - **FeatherWing M4 Firmware & C++ Graphics:** Developed the complete C++ firmware including fingerprint image preprocessing (compressing the raw image data to a concise format for transmission), cellular automata engine logic, and the TFT display loop. **Generative AI was utilized to optimize rendering routines** for smooth, flicker-free graphics.
 - **UART Communication Bridge:** Co-authored and adapted the bidirectional serial UART communication protocol. This protocol allows the FeatherWing M4 to transmit the condensed fingerprint data to the FPGA, and retrieves the randomized 16-bit seeds (0 to 65535) from the FPGA registers, building upon robust coursework reference protocols.
 - **Electronics & System Integration:** Wired the dual-controller setup, managed signal grounding, handled serial line isolation, and distributed stable power to both the FPGA and the FeatherWing M4.
-- **Physical Enclosure Modeling (CADD):** Designed a custom enclosure in Fusion 360 (Cadink) focused on aesthetic and ergonomic styling. The design features smooth, rounded corners to eliminate sharp edges that could irritate the user experience, ensuring any user can interact with and operate the device effectively and efficiently.
+- **Physical Enclosure Modeling (CAD):** Designed the enclosure in Fusion 360: rounded outer contours, board-mount alignment and passive ventilation (details below).
 
 ---
 
 ## Physical Enclosure & CAD Prototyping
 
-To house the FPGA development board, FeatherWing M4 controller, and display module, I designed a multi-layer enclosure in **Fusion 360/CADD (Cadink)**. The core focus of the CAD work was on **aesthetic and ergonomic design**, ensuring that any user can interact with the physical device effectively and efficiently. By completely rounding the outer contours and removing sharp edges that could irritate the user experience, the enclosure provides a premium, smooth tactile feel. The models also feature exact alignments for board mounts, ports, and passive ventilation to prevent thermal build-up.
+I designed the enclosure in **Fusion 360** to house the FPGA board, FeatherWing M4 and display. The outer contours are fully rounded for handling comfort, and the model carries exact alignments for board mounts, port cutouts, and passive ventilation openings.
 
 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
   <div style="text-align: center;">
@@ -122,46 +122,44 @@ To analyze the performance of the generated random numbers, I ran statistical te
 
 ### **Key Challenges & Solutions**
 
-> **Challenge 1: High-Volume Biometric Transfer Over UART**
-> - The raw fingerprint image was too large to transmit from the FeatherWing to the FPGA inside acceptable microsecond-level clock constraints.
-> - **Solution**: Developed a preprocessing data-compression routine in the FeatherWing M4 firmware to condense the image. This concise packet was transmitted over a bidirectional, handshake-acknowledged UART serial protocol. The handshake splits outgoing/incoming frames securely, ensuring that zero data-bytes are lost and the returned 16-bit seed remains perfectly aligned.
+> **Challenge 1: Large Biometric Payload Over UART**
+> - A raw fingerprint image did not fit the UART budget within the system's timing constraints.
+> - **Solution**: A preprocessing routine in the FeatherWing M4 firmware condenses the image into a small packet, sent over a bidirectional UART protocol with handshakes. The handshake confirms each frame, so no bytes are lost and the returned 16-bit seed stays aligned with its request.
 
 > **Challenge 2: Microcontroller Graphics Optimization**
 > - Rendering Conway's Game of Life cell grids pixel-by-pixel in C++ on a microcontroller display can cause visible flickering and slow frame rates.
 > - **Solution**: Utilized **Generative AI to generate and optimize the C++ rendering and double-buffering routines**, resulting in highly efficient grid updates and smooth, lag-free cellular evolution.
 
 > **Challenge 3: Multi-board Component Alignment**
-> - Modeling a single physical enclosure to mount two distinct board forms (FPGA and FeatherWing) with precise cable pass-throughs is difficult without high-fidelity models.
-> - **Solution**: Utilized high-precision caliper measurements to build exact digital twins of both boards in Fusion 360 first, leaving a safe 0.5 mm tolerance around port open spaces to ensure a snug, hassle-free mechanical fit.
+> - Fitting two different boards (FPGA and FeatherWing) with cable pass-throughs into one enclosure is hard without accurate board models.
+> - **Solution**: I measured both boards with calipers and modelled them exactly in Fusion 360 first, with 0.5 mm clearance around port cutouts.
 
 ---
 
-## Deliverables & Key Competencies
+## Deliverables
 
-- **C++ Microcontroller Development:** Full C++ firmware for the FeatherWing M4 incorporating fingerprint image condensation, custom simulation logic, and double-buffered graphics rendering.
+- **C++ Microcontroller Development:** Full C++ firmware for the FeatherWing M4 incorporating fingerprint image condensation, cellular automata logic, and double-buffered graphics rendering.
 - **RTL Verilog Hardware Design:** Complete Verilog code for the FPGA-based randomization co-processor and seed generator blocks.
 - **UART Communication Layer:** Bidirectional UART transmission interface with resilient packet-handshake logic.
 - **3D CADD Enclosure Prototyping:** Validated, exportable Fusion 360 models of the product housing shell.
-- **AI-Assisted Engineering:** Proven capability to direct, audit, and integrate AI-generated code snippets in professional C++ firmware pipelines.
+- **AI-Assisted Engineering:** Directing, auditing and integrating AI-generated C++ code (see the note under Challenge 2).
 
-✅ Fully functional closed-loop biometric-to-seed hardware integration  
-✅ Conway's Game of Life simulation seeded dynamically by fingerprint-derived FPGA random values  
-✅ High-performance C++ rendering engine running on Adafruit FeatherWing M4  
-✅ 3D CADD enclosure modeled and validated for electronics packaging  
-✅ Statistical test logs & distribution histograms verifying performance  
+✅ Working closed-loop biometric-to-seed hardware integration  
+✅ Game of Life seeded by fingerprint-derived FPGA random values  
+✅ C++ rendering engine running on the Adafruit FeatherWing M4  
+✅ Enclosure modelled and checked for board fit  
+✅ Statistical test logs and distribution histograms 
 
 ---
 ---
 
-# V2: Fully Integrated Hardware Implementation
+# V2: Single-FPGA Implementation
 
-Following the initial dual-board prototype, the project was completely re-architected into a **V2 fully hardware-accelerated embedded system** on a single **Digilent CMOD A7-35T FPGA co-processor**. 
+After the dual-board prototype, V2 moved the whole system onto a single **Digilent CMOD A7-35T FPGA**. 
 
 The V2 simulation and display-driving graphics engine run **entirely** inside the FPGA fabric—rendering high-frame-rate patterns directly onto the **Adafruit 3.5" TFT HX8357D display** via a custom hardware SPI interface. All logic is implemented in **Verilog**, completely bypassing the need for an external microcontroller.
 
 [View the V2 Repository on GitHub](https://github.com/Darkmidget/PRNG_V2)
-
-![V2 Fully Integrated Hardware](resources/Pictures/fpga-signal-processor/rendered.png)
 
 <video width="100%" controls muted preload="metadata" poster="resources/Pictures/fpga-signal-processor/rendered.png" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
   <source src="resources/Videos/fpga-signal-processor/v2_demo.mp4" type="video/mp4">
@@ -197,7 +195,7 @@ flowchart TD
 
 ## V2 Verilog Module Architecture & Internal Execution Flow
 
-The system runs entirely in the FPGA fabric, orchestrating state machines, entropy harvesting, and high-frame-rate pixel rendering. Below is a detailed flowchart of the **Verilog Module Architecture & Data/Signal Flow** inside the CMOD A7:
+The Verilog module architecture and data/signal flow inside the CMOD A7:
 
 ```mermaid
 flowchart TB
@@ -375,7 +373,7 @@ flowchart LR
 
 ## V2 Multi-Stage Randomization Pipeline & Entropy Architecture
 
-To ensure true statistical randomness and prevent deterministic reboots, the system incorporates a **Hybrid TRNG/PRNG pipeline** consisting of six distinct cryptographic and physical entropy stages. Depending on the operational mode, the system splits into an **Active Simulation Path** (for driving Conway's Game of Life) and a **Standalone Verification Path** (for mathematical validation and serial analysis).
+To keep the seed non-deterministic across reboots, V2 uses a **hybrid TRNG/PRNG pipeline** with six stages. It has two modes: an **Active Simulation Path** that seeds Conway's Game of Life, and a **Standalone Verification Path** for testing the generator over UART.
 
 ```mermaid
 flowchart TD
@@ -405,7 +403,7 @@ flowchart TD
      - Input `01` $\rightarrow$ Output `0`
      - Input `10` $\rightarrow$ Output `1`
      - Input `00` or `11` $\rightarrow$ Discarded (no update)
-     - This guarantees a mathematically perfect $50\%$ probability distribution.
+     - With an unbiased input this yields a $50/50$ output distribution.
 4. **Stage 4: Perturbation**
    - The system utilizes a modified 16-bit LFSR with the primitive polynomial:
      $$x^{16} + x^{15} + x^{13} + x^4 + 1$$
@@ -420,16 +418,15 @@ flowchart TD
 6. **Stage 6: Arithmetic Diffusion & Mixing (Verification Path)**
    - The S-Box outputs are added to a secondary S-Box running on a free-running counter (stepping by `16'd31957`), then mixed arithmetically using fractional multipliers of the golden ratio/prime constants (`0x9E37`, `0x8445`):
      $$\text{Output} = \text{Mix}(\text{SBox}(\text{LFSR}) + \text{SBox}(\text{FreeCounter}))$$
-     This diffuses the entropy across all 16 bits, rendering back-calculation of internal states impossible.
+     This diffuses entropy across all 16 bits, making internal states hard to recover from outputs.
 
 ---
 
 ## V2 NIST Statistical Test Results & Entropy Characterization
 
-Large-sample bitstreams generated by the V2 hardware architecture were collected and evaluated against the rigorous **NIST SP 800-22** statistical test suite and **NIST SP 800-90B** entropy estimation guidelines.
+Bitstreams from the V2 hardware were evaluated against **NIST SP 800-22** and **NIST SP 800-90B**. The table below is partial: six of ten core tests are listed, five pass and one fails.
 
-### NIST SP 800-22 Suite Pass Rates
-The hybrid generator passes $7$ out of $10$ core NIST tests, demonstrating high cryptographic resilience and uniform distribution.
+### NIST SP 800-22 Suite Results (6 of 10 tests shown)
 
 | NIST Statistical Test | P-Value | Status | Diagnostic Insight |
 |---|---|---|---|
@@ -442,7 +439,7 @@ The hybrid generator passes $7$ out of $10$ core NIST tests, demonstrating high 
 
 ### NIST SP 800-90B Entropy Assessment
 - **Shannon Entropy:** $15.76$ / $16.0$ bits per output word, showing high entropy density.
-- **Conservative Min-Entropy:** $5.95$ bits/symbol, confirming secure, non-deterministic randomness.
+- **Conservative Min-Entropy:** $5.95$ bits/symbol.
 - **KS Test Uniformity:** ✅ **PASS** ($p = 0.661$).
 - **Autocorrelation:** ❌ **FAIL** ($p = 0.001$, lag 13), indicating minor repeating artifacts at specific clock offsets.
 
@@ -450,14 +447,14 @@ The hybrid generator passes $7$ out of $10$ core NIST tests, demonstrating high 
 
 ## V2 Resource Utilization & Performance Benchmarks
 
-By leveraging dedicated hardware blocks inside the Xilinx Artix-7 fabric (specifically the XADC block), the proposed hybrid architecture achieves excellent performance with a microscopic hardware footprint.
+Using dedicated Artix-7 blocks (the XADC) keeps the design's footprint very small:
 
 | Architecture Type | LUT Count | FF Count | Throughput | NIST Compatibility | Sensitivity |
 |---|---|---|---|---|---|
 | **Pure LFSR** | $< 10$ | $< 16$ | $> 100$ Mbps | ❌ Fails | None (Deterministic) |
 | **RO-based TRNG** | $\sim 150$ | $\sim 100$ | $\sim 2.5$ Mbps | ✅ Passes | High (Voltage/Temp) |
 | **Biometric PRNG** | $> 1000$ | $> 800$ | $\sim 50$ Mbps | ✅ Passes | Low (Requires CPU overhead) |
-| **Proposed Hybrid (V2)** | **52** | **78** | **12 Mbps** | ⚠️ **FAIR (7/10 Passed)** | Minimal (Self-correcting) |
+| **Proposed Hybrid (V2)** | **52** | **78** | **12 Mbps** | ⚠️ Partial (see results above) | Minimal (Self-correcting) |
 
 - **Startup Latency:** 1-2 seconds for initial biometric template acquisition, sub-microsecond in active run.
 - **Continuous Throughput:** 12 Mbps output rate under a 12 MHz system clock.

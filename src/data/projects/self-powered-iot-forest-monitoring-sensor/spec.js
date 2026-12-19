@@ -32,6 +32,19 @@ const PROJECT_self_powered_iot_forest_monitoring_sensor = {
     "Structural Impact": "Micro-reinforced impact resistance",
     "Application": "Real-time MRV for Nature-Based Solutions (NBS)"
   },
+  resume: {
+    roles: ["embedded-hw", "semiconductor-rf"],
+    org: "Self-Powered IoT Forest Monitoring Sensor",
+    roleTitle: "IoT & Materials Engineer",
+    period: "2025",
+    bullets: [
+      {
+        lead: "Off-Grid RF & Composite Enclosure",
+        text: "Engineered a self-powered forest sensor using 30–50 MHz low-frequency RF for canopy penetration inside a 10:1 PETG + CaCO3 composite enclosure (1.33% moisture absorption).",
+        roles: ["embedded-hw", "semiconductor-rf"]
+      }
+    ]
+  },
   contentFile: "src/data/projects/self-powered-iot-forest-monitoring-sensor/content.md"
 };
 if (typeof window !== 'undefined') window.PROJECT_self_powered_iot_forest_monitoring_sensor = PROJECT_self_powered_iot_forest_monitoring_sensor;

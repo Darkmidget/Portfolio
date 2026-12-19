@@ -1,53 +1,51 @@
 ## Overview
 
-Adam & Eve is a compact, retrofittable thermal heads-up display (HUD) designed to enhance firefighter safety and situational awareness in zero-visibility environments. Unlike traditional handheld thermal cameras that require head-down viewing and hinder mobility, this system integrates directly into existing SCBA masks and helmets to provide a hands-free, real-time thermal overlay.
+Adam & Eve is a compact, retrofittable thermal heads-up display (HUD) designed to enhance firefighter safety and situational awareness in zero-visibility environments. Unlike handheld thermal cameras that require head-down viewing and hinder mobility, this system integrates directly into existing SCBA masks and helmets to provide a hands-free, real-time thermal overlay.
 
 ## Empathy Study & Identifying the Problem
 
-To truly understand the challenges firefighters face, our journey began at a local fire station. We conducted an in-depth empathy study where we donned the full firefighter suit to experience firsthand the physical toll and constraints they operate under. This immersive experience allowed us to learn about their background, daily operations, and the hidden problems that rarely make it online.
+The study started at a local fire station. We visited in full firefighter gear to feel the physical limits of the equipment firsthand, and learned how crews work day to day and which problems never get written up.
 
 ![Visit to the Firestation](resources/Pictures/firefighter-display/visit_to_firestation.png)
 ![Empathy Study](resources/Pictures/firefighter-display/wearing_the_equipment_for%20empathy%20study.png)
 
-During our investigation, we uncovered a critical pain point: **their gas masks get completely foggy after just a few runs**. This severely limits their vision when they need it most. 
+The main pain point we found: **gas masks fog up after just a few runs**, cutting visibility when it matters most. 
 
 ![The Foggy Gas Mask Problem](resources/Pictures/firefighter-display/Problem_foggy_gas_mask.png)
 
 ## Collaboration with Dräger
 
-Determined to address this issue, we wrote a proposal and reached out to Dräger via email. They were impressed by our initiative, and we were officially invited and sponsored by them to visit their factory and warehouse. There, we gained a deeper understanding of their existing life-saving products and explored what we could experiment with to build a practical solution.
+We sent Dräger a proposal for a low-cost mask-mounted display. They sponsored a visit to their factory and warehouse, where we studied their existing products and worked out what we could build as a practical add-on.
 
 ![Visit to Dräger](resources/Pictures/firefighter-display/invitation_to_drager.png)
 
 ## Ideation & Rough Design
 
-With an idea in mind, we started mapping out our rough design. We noticed that most existing solutions suffered from major integration problems, resulting in exorbitantly expensive proprietary systems. 
-
-Our core idea was to develop a prototype that allows firefighters to "see through" the foggy gas mask without the massive price tag. More importantly, it had to be entirely hands-free.
+Existing thermal vision solutions are proprietary systems with heavy integration requirements and high prices. Our prototype aimed to let firefighters "see through" a fogged mask without that cost, and it had to be fully hands-free.
 
 ![Rough Idea of Design](resources/Pictures/firefighter-display/rough_idea_of_design.png)
 
 ## Prototyping & Development
 
-We moved quickly into prototyping. One of our early experiments involved 3D printing with clear PETG materials to test visibility and structural integrity.
+Early experiments 3D printed clear PETG parts to test visibility and structural integrity.
 
 ![3D Printing Clear PETG](resources/Pictures/firefighter-display/3D_printed_clear_petg.png)
 
-A critical hurdle was creating our own lens to simulate the optical path. We needed the image projection to be highly legible despite the challenging conditions. After multiple iterations, we managed to get the simulated projection image exactly where we wanted it.
+A critical hurdle was building our own lens to reproduce the optical path. The projected image had to stay legible under the mask's constraints, and after several iterations we positioned the projection where the eye expects it.
 
 ![Simulation for Projection](resources/Pictures/firefighter-display/usage%20of_simulation_for_projection.png)
 ![MVP of Projection](resources/Pictures/firefighter-display/Mvp_of_projection.png)
 
 ## The Final Prototype
 
-After extensive testing and refinement, we developed our final hardware prototype. It fits perfectly onto the existing gas masks actively used by firefighters in Singapore. 
+The final hardware attaches to the gas masks currently used by firefighters in Singapore, with no modification to the mask itself.
 
 ![3D Printed Prototype](resources/Pictures/firefighter-display/3d_printed_prototype.png)
 ![Add-on Prototype for Existing Gas Mask](resources/Pictures/firefighter-display/add_on_prototype_for_existing_gas_mask.png)
 
 ## Thermal Visual Effectiveness
 
-The following videos demonstrate the real-time thermal overlay within the gas mask, showcasing the clarity and responsiveness of the HUD even in challenging visibility conditions.
+The following videos show the real-time thermal overlay inside the gas mask.
 
 <div class="video-grid">
   <div class="video-item">
@@ -55,40 +53,40 @@ The following videos demonstrate the real-time thermal overlay within the gas ma
       <source src="resources/Videos/firefighter-display/demo_firefighter_0.mp4" type="video/mp4">
       Your browser does not support the video tag.
     </video>
-    <div class="video-caption">HUD Thermal Visual Demo 1</div>
+    <div class="video-caption">HUD thermal visual demo 1</div>
   </div>
   <div class="video-item">
     <video controls loop muted>
       <source src="resources/Videos/firefighter-display/demo_firefighter.mp4" type="video/mp4">
       Your browser does not support the video tag.
     </video>
-    <div class="video-caption">HUD Thermal Visual Demo 2</div>
+    <div class="video-caption">HUD thermal visual demo 2</div>
   </div>
 </div>
 
-We presented our finalized prototype at the competition and proudly **won the "Best Prototype" award**! 
+We presented the prototype at the competition and won the **"Best Prototype" award**. 
 
 ## Technical Implementation
 
-- **Helmet-Mounted IR Camera**: AXISFlying thermal camera (256x196, 25 fps) housed in a detachable, fire-retardant ABS casing.
-- **In-Mask HUD**: Wirelessly streamed thermal feed (2.4 GHz Wi‑Fi) displayed on an LCD positioned in the mask's natural blind spot above the nose bridge.
-- **AI Integration**: Raspberry Pi 5 processes the thermal feed using an AI algorithm to detect heat sources and victims through dense smoke.
+- **Helmet-Mounted IR Camera**: AXISFlying thermal camera (256x196, 25 fps) in a detachable, fire-retardant ABS casing.
+- **In-Mask HUD**: Wireless thermal feed (2.4 GHz Wi‑Fi) on an LCD positioned above the nose bridge, outside the mask's natural blind spot.
+- **AI Integration**: A Raspberry Pi 5 processes the thermal feed to detect heat sources and people through smoke.
 
   ![Human Detection using RPi](resources/Pictures/firefighter-display/human_detection_using_rpi.png)
 
-- **Advanced Optics**: Custom optical path using polarizing film and specialized lenses provides a readable, high-contrast thermal image without obstructing peripheral vision.
+- **Optics**: A custom optical path using polarising film and lenses gives a readable, high-contrast image without blocking peripheral vision.
 
 ## Key Results & Performance
 
-- **Detection Accuracy**: Achieved an 83% success rate in object/person detection using the Intersection over Union (IoU) method.
-- **Operational Durability**: Stable performance for 35–40 minutes before heat-induced latency, matching standard firefighting work-rest cycles.
-- **Visual Clarity**: Readability tests with 30 participants confirmed high legibility in low-visibility conditions.
-- **Ergonomics**: Limited visual occlusion to ensure critical thermal data is accessible without compromising environmental awareness.
+- **Detection Accuracy**: 83% success rate in object/person detection using Intersection over Union (IoU).
+- **Operational Durability**: Stable for 35–40 minutes before heat-induced latency, matching standard firefighting work-rest cycles.
+- **Legibility**: Readability tests with 30 participants confirmed the display reads clearly in low-visibility conditions.
+- **Ergonomics**: The display occludes little of the field of view, so ambient surroundings stay visible alongside the thermal overlay.
 
-## Cost & Market Penetration
+## Cost & Market Fit
 
-The solution was designed for minimal disruption to existing systems and human behaviour. It is modular and non-destructive, allowing retrofitting into current SCBA masks and helmets with little to no change in user procedures. This low barrier to adoption, combined with relatively modest bill-of-materials (camera, Pi, small LCD, optics), supports cost-effective scaling and easier market penetration.
+The system is modular and non-destructive: it retrofits onto current SCBA masks and helmets without changing user procedures. The bill of materials (camera, Pi, small LCD, optics) is modest, which keeps the retrofit cost low.
 
 ## Impact
 
-This project establishes a foundation for next-generation protective gear that improves mission effectiveness and survivor outcomes by providing every responder with advanced "see-through-smoke" capabilities.
+The prototype demonstrates that a low-cost add-on can give responders hands-free thermal vision in smoke, as a stepping stone toward integrated protective gear.

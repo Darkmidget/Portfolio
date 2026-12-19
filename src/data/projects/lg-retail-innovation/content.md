@@ -1,31 +1,30 @@
 ## Project Overview
 
-
-Objective: Improve retail workflow and consumer engagement for a heritage Singaporean noodle manufacturer through cost-effective design intervention.
+Objective: improve retail workflow and consumer engagement for a heritage Singaporean noodle manufacturer through low-cost design intervention.
 
 ### The Challenge & Analysis
 
-The Subject: LG Foods (Leong Guan), a leading Singaporean manufacturer of fresh noodles and beancurd.
+**Subject:** LG Foods (Leong Guan), a Singaporean manufacturer of fresh noodles and beancurd.
 
-The Deep Dive: A 360-degree analysis from the consumer point-of-view (shopping habits in heartland supermarkets) to company architecture and distribution workflows.
+**Scope:** Analysis ran from the consumer point of view (shopping habits in heartland supermarkets) to the company's distribution workflows.
 
-Root Cause: LG has strong brand reputation but products were visually "lost" in cluttered supermarket chillers. The issue was the shelf hierarchy and workflow friction across customer segments rather than the product itself.
+**Root cause:** LG has a strong brand, but its products were visually lost in cluttered supermarket chillers. The problem was shelf hierarchy and workflow friction, not the product.
 
-### The Solution: Low-Infrastructure, High-Impact Design
+### The Solution: Low-Infrastructure Design
 
-- Black Canvas Strategy: Shelving units were repainted matte black to create a high-contrast backdrop, making product packaging appear more vibrant and premium without altering the product.
-- Segmented Placement: Shelves were relocated according to the shopper journey, targeting archetypes such as the "Quick-Fix Cook" and the "Traditional Homemaker".
-- Workflow Efficiency: The layout reduced restocking friction for staff and simplified shelf organization.
+- **Black shelving:** Units were repainted matte black to create a high-contrast backdrop, making packaging look more vibrant without altering the product.
+- **Segmented placement:** Shelves were relocated to match how different shoppers move through the aisle, such as the "Quick-Fix Cook" and the "Traditional Homemaker".
+- **Restocking flow:** The new layout shortened restocking walks and simplified shelf organisation.
 
 ### Impact & Implementation
 
-The proposal was implemented in-store using existing infrastructure. Minimal CAPEX yielded a visible premium feel and improved product discovery and restocking efficiency.
+The proposal was implemented in-store using existing infrastructure. The intervention cost little capital and improved product discovery and restocking efficiency.
 
 ### Design Rationale
 
-- Black Shelving: Color psychology supports black as sophisticated; a dark neutral backdrop increases perceived color saturation of packaging.
-- Strategic Location: Positioning products near the decompression zone captures customers in a discovery mindset rather than the initial speed-through.
-- Low-Change Infra: Research indicates ~70% of purchase decisions are made at the shelf; small visual cues often outperform large structural overhauls in ROI.
+- **Black shelving:** A dark neutral backdrop increases the perceived saturation of packaging colours, so products read as more premium.
+- **Strategic location:** Placing products near the decompression zone (where shoppers slow down after entering) catches them in a discovery mindset rather than a speed-through.
+- **Small changes:** Roughly 70% of purchase decisions happen at the shelf, where visual cues are cheap to change compared with store layout.
 
 ### Visual References & Media
 
@@ -51,4 +50,4 @@ The proposal was implemented in-store using existing infrastructure. Minimal CAP
 
 ### Outcome
 
-Achieved higher visual prominence for LG packaging, easier restocking processes for staff, and an affordable, scalable intervention suitable for rollout across multiple stores.
+Higher visual prominence for LG packaging, easier restocking for staff, and an intervention cheap enough to roll out across multiple stores.

@@ -90,3 +90,12 @@ node tools/check_projects.js                     # must report 0 errors
   videos to about 1080p H.264 at under 50 MB.
 - Don't add a build step or framework. The site must keep working as plain
   static files.
+
+## Resume Context Base
+
+- `src/data/career.js`: education, work experience, leadership, awards, and role-keyed profile summaries (`CAREER_DATA`).
+- `src/data/roles.json`: role presets (`multidisciplinary`, `robotics`, `embedded-hw`, `semiconductor-rf`, `software-ai`) with skill categories and featured project IDs.
+- `spec.js` optional `resume` block: `{ roles, org, roleTitle, period, bullets: [{ lead, text, roles }] }`.
+- `Secrets/resume-private.json` (gitignored): optional local `{ "phone": "+65 ..." }` merged by the CLI.
+- `node tools/build-resume-context.js --all`: compiles `scratch/resume-context/<role>.context.md`, `<role>.resume.json`, and `master-context.md`.
+- `resume.html`: owner-only 1-page printable resume builder with role presets and AI context copy.

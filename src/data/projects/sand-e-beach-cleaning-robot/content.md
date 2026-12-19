@@ -1,4 +1,4 @@
-## Journey Video
+## Project Video
 
 <video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
   <source src="resources/Videos/sand-e/Journey_.mp4" type="video/mp4">
@@ -7,10 +7,10 @@
 
 ## Evolution from RC to Autonomy
 
-Sand‑E is currently undergoing a strategic evolution, transitioning from a proven, **remote-controlled (RC) prototype** to a fully **autonomous mission-ready system**. The project is structured in two distinct phases:
+Sand‑E moved from a **remote-controlled (RC) prototype** to an autonomous system in two phases. The project is complete:
 
-1.  **Phase 1 (Completed Jan 2025):** Development of the robust mechanical chassis and teleoperated control system. This version achieved successful field testing and press coverage.
-2.  **Phase 2 (Active Development):** Transitioning to full autonomy using **GPS/IMU sensor fusion**, high-performance **Intel i9 compute**, and a **ROS 2** navigation stack for systematic grid-based beach cleaning.
+1.  **Phase 1 (Completed Jan 2025):** Mechanical chassis and teleoperated control system. Field-tested at Pasir Ris Beach and covered in the press.
+2.  **Phase 2 (Completed 2026):** Full autonomy using **GPS/IMU sensor fusion**, **Intel i9 compute** and a **ROS 2** navigation stack for grid-based beach cleaning.
 
 ![Sand-E Robot Overview](resources/Pictures/sand-e/overview.png)
 
@@ -36,7 +36,7 @@ The initial objective was to build a rugged, high-traction mechanical platform c
 - Developed the complete mechanical design exclusively in **Fusion360**, creating a modular chassis optimized for sandy terrain traversal.
 - **Trolley Repurposing:** Successfully modified a professional mechanical trolley into a robot chassis, integrating a vertical sweeper and conveyor-based collection mechanism.
 
-> **Key Achievement:** Transformed a basic trolley concept into a deployable robot through mechanical redesign and strategic component selection.
+> **Key Achievement:** Turned a hand trolley into a deployable robot through mechanical redesign and component selection.
 
 ![Primary CAD Render of the Sand-E Assembly](resources/Pictures/sand-e/cad.png)
 *Full assembly showing the chassis and collection mechanism designed in Fusion 360.*
@@ -60,10 +60,9 @@ The Phase 1 electronics were streamlined for remote operation, featuring high-to
 - **Drive System:** 12V DC 795-series motors with high-reduction planetary gearboxes (~263:1) for maximum torque on sand.
   - Motor type: 12 V DC hobby 795 motor (high-reduction gearing used for torque multiplication)
   - Gear reduction: 263:1 (3-stage planetary)
-  - Effect of gearing: gearbox multiplies motor torque by ~263 (mechanical losses apply; expect usable torque reduced by gearbox efficiency, typically 70–90%)
-  - Wheel diameter: 300 mm (0.3 m) in current prototype
-  - Resulting wheel torque: motor_torque * 263 (example: a small DC motor nominal torque multiplied by 263 provides high stall torque for slow, high-traction crawl)
-  - Top speed: gearbox reduces speed substantially — system optimized for low-speed, high-torque operation rather than top speed
+  - Effect of gearing: usable torque is motor torque × 263, reduced by gearbox efficiency (typically 70–90%)
+  - Wheel diameter: 300 mm in the Phase 1 prototype
+  - Result: high stall torque for a slow, high-traction crawl; the system is geared for torque, not speed
 - **Control:** Simple 43A DC motor drivers run open-loop via remote control (PWM).
 - **Power:** 12V bus powered by high-capacity Li-ion/Lead-acid packs.
   - Typical capacity: 20–30 Ah for longer field trials, smaller packs for short demos.
@@ -73,11 +72,11 @@ The Phase 1 electronics were streamlined for remote operation, featuring high-to
 *Detailed technical calculations for tractive force and torque requirements.*
 
 ### **Phase 1 Testing & Successful Debut**
-The RC version was rigorously tested in sandbox environments and on-site at Pasir Ris Beach before its public demonstration.
+The RC version was tested in sand boxes and on-site at Pasir Ris Beach before its public demonstration.
 
 - **Bench tests:** Motor load testing, thermal profiling, current draw validation, and sweeper/conveyor cycle life tests (throughput, wear, and mesh/clogging validation).
 - **Sandbox tests:** Controlled sand boxes with adjustable compaction to validate mobility, wheel slip characteristics, and motor thermal behaviour.
-- **Field Validation & Scaling:** Staged pilot tests at Pasir Ris Park with progressive autonomy, instrumented logging, and stakeholder demos.
+- **Field tests:** Staged pilot runs at Pasir Ris Park with instrumented logging and stakeholder demos.
 
 ![The Electronics and Integration Team](resources/Pictures/sand-e/v1_electronics_team.png)
 *The team during the initial integration and testing of the V1 RC control system.*
@@ -93,7 +92,7 @@ The RC version was rigorously tested in sandbox environments and on-site at Pasi
 ![On-site Testing at Pasir Ris Beach](resources/Pictures/sand-e/testing_onsite_before_actual_event.png)
 *Successful field trial at Pasir Ris Beach prior to the official debut.*
 
-**Public Impact:** In **January 2025**, the RC robot made a successful public debut at **Pasir Ris Park**, where it demonstrated its ability to traverse sandy terrain and collect debris during a beach clean-up event. The demonstration was attended by **SUTD leadership, government representatives, and local community members**. The project was featured in the **Straits Times** and received recognition from SUTD for its technical innovation and social impact. By automating manual beach cleaning tasks, Sand‑E demonstrates the potential for **robotics to solve environmental challenges** while reducing labour burden.
+**Public debut:** In **January 2025**, the RC robot demonstrated sand traversal and debris collection at **Pasir Ris Park** during a beach clean-up event, attended by **SUTD leadership, government representatives, and local community members**. The project was featured in the **Straits Times**.
 
 ### **Demo Day Highlights (Pasir Ris Park)**
 <video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
@@ -103,28 +102,28 @@ The RC version was rigorously tested in sandbox environments and on-site at Pasi
 
 ---
 
-## **Phase 2: Transition to Autonomy (ENDED 2026)**
+## **Phase 2: Transition to Autonomy (Completed 2026)**
 
-The Phase 2 upgrade focused on evolving the proven Phase 1 chassis into a high-performance autonomous system. This involved a complete overhaul of the electronics and software stack to enable GPS-guided navigation and industrial-grade reliability.
+Phase 2 rebuilt the electronics and software stack on the Phase 1 chassis to enable GPS-guided autonomous operation.
 
 ![Phase 2 Electronics Stack](resources/Pictures/sand-e/phase2_electronics.png)
 *The upgraded Phase 2 electronics stack featuring high-performance compute and advanced sensor arrays.*
 
 ### **High-Performance Compute & ROS 2**
-*   **Onboard Processor:** Transitioning from simple microcontrollers to a **Mini PC (Intel Core i9)**. This provides the necessary throughput for real-time sensor processing and ROS 2 orchestration.
+*   **Onboard Processor:** A **Mini PC (Intel Core i9)** replaced the microcontrollers, providing headroom for real-time sensor processing and the ROS 2 stack.
 *   **Software Stack:** Full implementation of **ROS 2**, enabling modular node-based communication for navigation, safety, and debris collection logic.
 
 ### **Navigation & Sensor Fusion**
 *   **Localization:** Utilizing a combination of **Multi-constellation GNSS** and **IMU** data.
 *   **Sensor Fusion:** Implementing sensor fusion algorithms to merge GPS global positioning with IMU inertial data, ensuring stable localization even in vast, featureless beach environments.
-*   **Safety Sensing:** Integrating a **LiDAR** unit for basic obstacle detection and safety, ensuring the robot pauses operation if humans or animals enter its immediate proximity.
-*   **Mission Strategy:** Executing an **aerial sweep (grid-based)** pattern based on map coordinates to ensure 100% coverage of the target beach area.
+*   **Safety Sensing:** A **LiDAR** unit handles obstacle detection: the robot pauses if people or animals enter its immediate vicinity.
+*   **Mission Strategy:** A **grid-based sweep pattern** from map coordinates covers the target beach area systematically.
 
 ### **UI Control & Mapless Navigation**
-*   **Cloud-Based Interface:** Developed a web-based user interface that allows the robot to be monitored and controlled from any device (laptop, tablet, or smartphone) with an internet connection.
+*   **Web Interface:** A browser-based UI for monitoring and controlling the robot from any device with an internet connection.
 *   **ROS 2 Bridging:** The UI acts as a bridge to the **ROS 2** navigation stack, translating high-level commands into robot actions.
-*   **Mapless Navigation:** Implemented a mapless navigation system that allows the robot to navigate through unstructured beach environments without requiring a pre-built static map, relying instead on real-time sensor data and UI inputs.
-*   **Simulation Testing:** The system is currently being validated in a simulated environment to refine the handoff between the UI and the autonomous navigation stack.
+*   **Mapless Navigation:** The robot navigates unstructured beach terrain from real-time sensor data and UI inputs, with no pre-built map.
+*   **Simulation Testing:** The UI-to-navigation handoff was validated in a simulated environment before real runs.
 
 <video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
   <source src="resources/Videos/sand-e/UI_mapless_navigation.mp4" type="video/mp4">
@@ -132,13 +131,13 @@ The Phase 2 upgrade focused on evolving the proven Phase 1 chassis into a high-p
 </video>
 
 ### **Power Systems & Reliability**
-*   **Energy Management:** Upgrading to high-density battery packs with calculated power budgets to maximize "lifetime per charge" for long-duration autonomous missions.
-*   **Mechanical Hardening:** Iterative design improvements to minimize sand ingress into critical gears and linkages—reducing the need for frequent "deep maintenance."
-*   **Autonomy Goal:** The end-goal is a "set-and-forget" system that minimizes human intervention, both in operation and in maintenance.
+*   **Energy Management:** Higher-density battery packs with calculated power budgets extend run time per charge.
+*   **Mechanical Hardening:** Design changes cut sand ingress into gears and linkages, reducing deep-maintenance frequency.
+*   **Autonomy Goal:** A "set-and-forget" system that minimises human intervention in both operation and maintenance.
 
 ### **Autonomous Grid-based Navigation (Simulation)**
-*   **Simulation Environment:** Successfully validated the autonomous navigation stack within a simulated environment.
-*   **Autonomous Run:** Executed a full systematic grid-based beach cleaning pattern autonomously without human intervention.
+*   **Simulation Environment:** The autonomous navigation stack was validated in simulation.
+*   **Autonomous Run:** It completed a full grid-based cleaning pattern with no human intervention.
 
 <video width="100%" controls preload="metadata" style="border-radius: 8px; margin: 1.5rem 0; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
   <source src="resources/Videos/sand-e/autonomous_simulation_run.mp4" type="video/mp4">
@@ -146,29 +145,27 @@ The Phase 2 upgrade focused on evolving the proven Phase 1 chassis into a high-p
 </video>
 *Accelerated (x8 speed) autonomous run in simulation demonstrating grid-based navigation.*
 
-### 🚀 **Project Completion**
-The project has successfully reached its concluding milestones, validating the autonomous capabilities of the Sand-E platform.
+### Project Completion
 
 | Milestone | Status | Completed |
 |-----------|--------|-------------------|
 | i9 Compute & ROS 2 Setup | ✅ Completed | Feb 2026 |
 | Web UI & Mapless Navigation | ✅ Completed | May 2026 |
 | GPS + IMU Sensor Fusion | ✅ Completed | Q2 2026 |
-| Autonomous Aerial Sweep Pattern | ✅ Completed | Q3 2026 |
+| Autonomous Sweep Pattern | ✅ Completed | Q3 2026 |
 | Full Autonomous Run (Simulation) | ✅ Completed | Q4 2026 |
 
-### 🎯 **Project Conclusion**
-After extensive development spanning from the initial RC prototype to a fully autonomous simulated system, Sand-E has successfully proven the viability of autonomous beach cleaning technology. The project is now considered **completed** and all key objectives have been achieved.
+All key objectives are met, and the project is archived.
 
 ## Technical Skills & Outcomes
 
-### **Applied Robotics Engineering**
-- Evolution of a system through the full product lifecycle: from **pure Mechanical/RC** to **Autonomous Sensing**.
-- Expertise in **Mechanical Design** (Fusion360), **Electronics Integration**, and **System Scaling**.
-- Practical experience with **ROS 2** for robotics middleware, **SLAM**, and **autonomous navigation** stacks.
+### Applied Robotics Engineering
+- Took one platform through its full lifecycle, from **mechanical/RC prototype** to **autonomous system**.
+- **Mechanical design** (Fusion 360), **electronics integration** and **system scaling**.
+- Practical **ROS 2** experience: middleware, **SLAM** and autonomous navigation.
 
-### **Cross-disciplinary Team Leadership**
-- Successfully coordinated efforts between **SOAR student club**, **SUTD Marketing & Communication teams** and **Polymate alumni startup** to achieve rapid iteration and deployment.
+### Cross-disciplinary Team Leadership
+- Coordinated the **SOAR student club**, **SUTD Marketing & Communication teams** and the **Polymate alumni startup** through iteration and deployment.
 
 ### **Professional Impact**
 - **Press Coverage**: Featured in [Straits Times](https://www.straitstimes.com/singapore/environment/meet-sand-e-the-trash-picking-robot-developed-by-sutd-students-that-can-walk-on-sand).
@@ -211,4 +208,4 @@ After extensive development spanning from the initial RC prototype to a fully au
 
 ---
 
-*Sand‑E represents the intersection of **robotics, sustainability, and iterative engineering**. The project has successfully concluded its development lifecycle and has been officially **archived**.*
+*The Sand‑E project is complete and archived.*

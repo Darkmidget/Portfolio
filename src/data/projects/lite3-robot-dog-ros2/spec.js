@@ -29,6 +29,24 @@ const PROJECT_lite3_robot_dog_ros2 = {
     "My Role": "Lead software / autonomy integration (≈99% of commits)",
     "Event": "SUTD Legged Robot Challenge 2026"
   },
+  resume: {
+    roles: ["robotics", "embedded-hw", "software-ai", "multidisciplinary"],
+    org: "SUTD Legged Robot Challenge 2026",
+    roleTitle: "Lead Autonomy Engineer",
+    period: "2026",
+    bullets: [
+      {
+        lead: "Autonomy & Mission Logic",
+        text: "Engineered a 581-node BehaviorTree.CPP v4 autonomy stack (ROS 2 Humble, Nav2, slam_toolbox, 40 C++ plugins) on a 10-core CPU-only quadruped.",
+        roles: ["robotics", "software-ai", "multidisciplinary"]
+      },
+      {
+        lead: "CPU & Sensor Optimization",
+        text: "Cut YOLOv8n detector load from ~6 of 10 cores, lifted IMU link rate from 3.5 Hz to 190 Hz, and validated across MuJoCo, Gazebo, and 2D BT sim.",
+        roles: ["robotics", "embedded-hw"]
+      }
+    ]
+  },
   contentFile: "src/data/projects/lite3-robot-dog-ros2/content.md"
 };
 if (typeof window !== 'undefined') window.PROJECT_lite3_robot_dog_ros2 = PROJECT_lite3_robot_dog_ros2;

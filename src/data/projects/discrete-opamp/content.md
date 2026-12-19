@@ -1,8 +1,6 @@
 ## Project Overview
 
-This project presents the comprehensive design, LTspice simulation, and physical hardware breadboard prototyping of a discrete **4-stage multi-stage BJT audio power amplifier** designed to amplify low-level input signals (50–100 mV) to drive an **8 Ω speaker load**. 
-
-The entire system operates on **±9V dual power supply rails**, providing symmetrical voltage swing referenced to ground while utilizing global negative feedback for precise gain stabilization, wide bandwidth, and high linearity across the full **20 Hz – 20 kHz** audible spectrum.
+This project is a discrete **4-stage BJT audio power amplifier**, designed in LTspice and built on a breadboard. It amplifies low-level input signals (50–100 mV) to drive an **8 Ω speaker load** from **±9V dual rails**, using global negative feedback for gain stability and linearity.
 
 ![Overall Simulated Circuit](resources/Pictures/discrete-opamp/overall%20simulated_circuit.png)
 *Figure 1: Full schematic of the 4-stage discrete audio power amplifier created and analyzed in LTspice.*
@@ -53,13 +51,13 @@ The entire system operates on **±9V dual power supply rails**, providing symmet
   - Resistor **R<sub>6</sub> (33 kΩ)** connects the amplifier output back to the inverting input (V<sub>in</sub>-) of the input differential pair (base of Q<sub>8</sub>).
   - Resistor **R<sub>7</sub> (1 kΩ)** forms the lower branch of the voltage divider connected to ground (GND).
   - Together, R<sub>6</sub> and R<sub>7</sub> sample the output voltage and feed back an error correction signal to stabilize closed-loop voltage gain, linearize the transfer function, reduce Total Harmonic Distortion (THD), and broaden the amplifier's operating bandwidth:
-  > **A<sub>closed-loop</sub>** = 1 + (R<sub>6</sub> / R<sub>7</sub>) = 1 + (33 kΩ / 1 kΩ) = **34** (Surpassing the project target specification of > 22).
+  > **A<sub>closed-loop</sub>** = 1 + (R<sub>6</sub> / R<sub>7</sub>) = 1 + (33 kΩ / 1 kΩ) = **34** (target was > 22).
 
 #### Pros & Cons:
 - **Pros:**
-  - Completely blocks source DC bias from upsetting the differential pair quiescent point.
+  - Blocks source DC bias from upsetting the differential pair's quiescent point.
   - Closed-loop gain is dictated solely by stable, precision passive resistor ratios (R<sub>6</sub> / R<sub>7</sub>) rather than unpredictable, temperature-dependent transistor beta (h<sub>FE</sub>) variations.
-  - Allows full audio spectrum (20 Hz – 20 kHz) to pass with zero audible attenuation and negligible phase distortion.
+  - Lets the input signal pass with negligible attenuation and phase distortion across the band of interest.
 - **Cons:**
   - Global negative feedback requires sufficient internal open-loop gain to remain effective (which necessitated fixing stage 1 tail current during hardware debugging).
   - Requires a large non-polar capacitor (10 µF) to place the high-pass cutoff comfortably below 1 Hz.
@@ -187,7 +185,7 @@ The entire system operates on **±9V dual power supply rails**, providing symmet
 - **DC Isolation (C<sub>3</sub> = 1000 µF):** In a single-ended or non-zero quiescent DC midpoint output, connecting a speaker directly to the emitters of Q<sub>16</sub> / Q<sub>17</sub> would allow continuous DC current to pass through the speaker voice coil, causing voice coil overheating, permanent magnetic saturation, and acoustic distortion.
 - **High-Pass Cutoff into 8 Ω Load:**
   > **f<sub>cutoff,speaker</sub>** = 1 / (2π · R<sub>LOAD</sub> · C<sub>3</sub>) = 1 / (2π × 8 Ω × 1000×10<sup>-6</sup>) = **19.89 Hz**
-  - By sizing C<sub>3</sub> = 1000 µF, the high-pass cutoff is situated at **19.9 Hz**, perfectly passing the entire audible low-frequency bass spectrum (20 Hz – 20 kHz) into the 8 Ω speaker load without low-end roll-off or bass attenuation.
+  - With C<sub>3</sub> = 1000 µF the cutoff sits at **19.9 Hz**, just below the bottom of the audible band (20 Hz), so bass reaches the speaker without attenuation.
 
 #### Pros & Cons:
 - **Pros:**
@@ -204,7 +202,7 @@ The entire system operates on **±9V dual power supply rails**, providing symmet
 ![Simulated Frequency Response (Bode Plot)](resources/Pictures/discrete-opamp/simulated_output.png)
 *Figure 9: LTSpice AC frequency response simulation (Bode plot) showing magnitude in dB (solid line) and phase shift in degrees (dashed line) across frequency from 1 Hz to 100 MHz.*
 
-Extensive small-signal AC, frequency response, and transient simulations in LTSpice validated the multi-stage discrete design:
+Small-signal AC, frequency-response and transient simulations in LTspice verified the design:
 
 ### 1. Closed-Loop Voltage Gain & Waveform Amplification
 - **Gain Setting:** With feedback resistors $R_6 = 33\text{ k}\Omega$ and $R_7 = 1\text{ k}\Omega$, the theoretical non-inverting closed-loop gain is:
@@ -222,7 +220,7 @@ Extensive small-signal AC, frequency response, and transient simulations in LTSp
   - At **20 Hz**, gain rolls off to **≈ 27.5 dB** (-3 dB down from mid-band).
   - At **10 Hz**, gain drops to **≈ 24 dB** (-6.5 dB down).
   - At **1 Hz**, gain is only **≈ 4.5 dB**.
-- **Requirement Verification:** While the amplifier provides stable closed-loop amplification, **it fails the strict flat $\pm 3\text{ dB}$ requirement across the full $20\text{ Hz} - 20\text{ kHz}$ spectrum** due to the low-frequency roll-off below 30 Hz caused by coupling capacitor impedances interacting with low load and feedback resistances.
+- **Requirement check:** The amplifier is stable, but **it misses the flat $\pm 3\text{ dB}$ target across the full $20\text{ Hz} - 20\text{ kHz}$ spectrum**: coupling capacitors interacting with the low load and feedback resistances roll the gain off below 30 Hz.
 
 ---
 
@@ -241,7 +239,7 @@ The multi-stage BJT audio amplifier was assembled on a prototyping breadboard us
   - **Scale:** **1 V/div**
   - Displays the amplified output waveform across the 8 Ω speaker load (≈ 1.5 – 1.7 V<sub>peak</sub> / ≈ 3.0 – 3.4 V<sub>p-p</sub>).
 - **Bench-Measured Voltage Gain:**
-  > **A<sub>v,measured</sub>** = V<sub>out,peak</sub> / V<sub>in,peak</sub> ≈ 1.6 V / 0.05 V ≈ **32** (Surpassing the design requirement of > 22).
+  > **A<sub>v,measured</sub>** = V<sub>out,peak</sub> / V<sub>in,peak</sub> ≈ 1.6 V / 0.05 V ≈ **32** (target was > 22).
 - **Signal Fidelity:** The output sine wave tracks the input cleanly without clipping, slew distortion, or crossover dead-zones at zero crossings.
 
 ---

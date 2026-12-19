@@ -107,6 +107,7 @@ wetransfer_*/
 # ---- Generated personal documents (scratch/generate_cv.py etc.) ------
 scratch/*.pdf
 scratch/*.docx
+scratch/resume-context/
 
 # ---- Analytics exports created by .github/workflows/analytics-export.yml
 analytics-exports/

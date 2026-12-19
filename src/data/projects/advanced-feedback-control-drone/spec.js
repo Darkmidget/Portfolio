@@ -26,6 +26,19 @@ const PROJECT_advanced_feedback_control_drone = {
     "Mounting": "Bolts to the Lite3's 4 NUC-mount M3 standoffs; all parts printed support-free (Fusion 360 CAD)",
     "Result": "12 balloon hits, day and night"
   },
+  resume: {
+    roles: ["robotics", "embedded-hw", "software-ai"],
+    org: "SUTD 30.114 Advanced Feedback & Control",
+    roleTitle: "Control & Perception Engineer",
+    period: "2026",
+    bullets: [
+      {
+        lead: "Edge Vision & PD Control",
+        text: "Built a Raspberry Pi 5 + Hailo-8 (26 TOPS) YOLOv8n tracker (~10–13 ms/frame; ball mAP50 0.99, plane mAP50 0.98) driving a PD controller via GP8413 I2C DAC to steer a paper plane into a 2 m balloon 15 m away (12 hits, day and night).",
+        roles: ["robotics", "embedded-hw", "software-ai"]
+      }
+    ]
+  },
   contentFile: "src/data/projects/advanced-feedback-control-drone/content.md"
 };
 if (typeof window !== 'undefined') window.PROJECT_advanced_feedback_control_drone = PROJECT_advanced_feedback_control_drone;

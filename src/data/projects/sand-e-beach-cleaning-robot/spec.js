@@ -6,7 +6,7 @@ const PROJECT_sand_e_beach_cleaning_robot = {
   tags: ["CAD", "3D Printing", "Mechanical Design", "Electronics", "ROS2", "Autonomy", "Embedded"],
   thumbnail: "resources/Pictures/sand-e/cover.png",
   date: "2026",
-  summary: "A mission-ready autonomous robot that traverses sandy terrain and autonomously collects debris, achieving press coverage in Straits Times and field testing at Pasir Ris Park.",
+  summary: "Beach-cleaning robot that crosses loose sand and collects debris, from RC prototype to simulated ROS 2 autonomy. Field-tested at Pasir Ris Park, featured in The Straits Times.",
   featured: true,
   links: {
     github: "",
@@ -14,7 +14,7 @@ const PROJECT_sand_e_beach_cleaning_robot = {
     other: "https://www.straitstimes.com/singapore/environment/meet-sand-e-the-trash-picking-robot-developed-by-sutd-students-that-can-walk-on-sand",
   },
   specs: {
-    "Status": "Phase 2 (Autonomous Migration)",
+    "Status": "Completed (RC + simulated autonomy)",
     "Compute (Active)": "Intel Core i9 Mini PC",
     "Software Stack": "ROS 2 (Humble/Jazzy)",
     "Driveline": "12V 795 DC motors + 263:1 Planetary Gearboxes",
@@ -24,6 +24,19 @@ const PROJECT_sand_e_beach_cleaning_robot = {
     "Safety Systems": "LiDAR Obstacle Detection",
     "Mechanical Base": "Modified Professional Mechanical Trolley",
     "Press Coverage": "Featured in Straits Times"
+  },
+  resume: {
+    roles: ["robotics", "multidisciplinary"],
+    org: "SUTD SOAR — SAND-E Autonomous Beach Cleaner",
+    roleTitle: "Robotics Systems Lead",
+    period: "2026",
+    bullets: [
+      {
+        lead: "Field Robotics & Navigation",
+        text: "Led ROS 2 (Humble/Jazzy) autonomous migration with multi-constellation GNSS + IMU fusion, LiDAR obstacle avoidance, and cloud web UI; field-tested at Pasir Ris Park and featured in The Straits Times.",
+        roles: ["robotics", "multidisciplinary"]
+      }
+    ]
   },
   contentFile: "src/data/projects/sand-e-beach-cleaning-robot/content.md"
 };

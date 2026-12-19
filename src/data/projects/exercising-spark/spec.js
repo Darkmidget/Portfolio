@@ -4,7 +4,7 @@ const PROJECT_exercising_spark = {
   status: "completed",
   category: "Mobile App",
   tags: ["Firebase", "Google Maps", "SQLite", "WebView"],
-  thumbnail: "",
+  thumbnail: "resources/Pictures/exercising-spark/cover.svg",
   date: "2020",
   summary: "A community-driven mobile app that connects neighbors for fitness activities, making exercise social and local.",
   featured: false,

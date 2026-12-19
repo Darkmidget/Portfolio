@@ -6,22 +6,22 @@ This project developed a modular, self-powered IoT sensor designed to overcome c
 
 1. **Wireless Communication & Digital-to-RF Transmission**
 
-- **Low-Frequency Data Transmission:** Developed a custom digital-to-radio converter enabling data transmission in the 30–50 MHz range. This frequency was chosen for superior signal penetration through dense forest canopy while keeping power consumption minimal.
-- **Sustainability & MRV:** The system supports Nature-Based Solutions (NBS) by enabling real-time Monitoring, Reporting, and Verification (MRV) of carbon stocks in remote, off-grid regions.
+- **Low-Frequency Data Transmission:** I developed a custom digital-to-radio converter that transmits in the 30–50 MHz range. These frequencies penetrate dense forest canopy better than 2.4 GHz bands, at low transmit power.
+- **Monitoring, Reporting, Verification (MRV):** The sensor feeds real-time data for carbon-stock MRV in remote, off-grid regions, supporting Nature-Based Solutions.
 - **RF Burst Power Modeling:** Performed time-varying power simulations to model capacitor discharge during periodic RF transmission bursts (30 mA spikes), ensuring the energy-harvesting subsystem sustains communication without premature voltage failure.
 
 2. **Material Innovation: PETG + $CaCO_{3}$ Composite**
 
 - **Composite Design:** Proposed and produced a 10:1 PETG : $CaCO_{3}$ composite to improve structural integrity of the sensor housing.
-- **Mechanical Improvements:** The addition of $CaCO_{3}$ particles provides micro-reinforcement that increases stiffness and impact resistance compared to pure PETG, improving protection against falling debris and wildlife interactions.
-- **Environmental Resilience:** The composite demonstrated superior moisture resistance with a measured water absorption of 1.33% versus 2.82% for pure PETG — critical for long-term outdoor deployment.
+- **Mechanical improvements:** $CaCO_{3}$ particles stiffen the PETG and raise impact resistance, protecting the electronics from falling debris and wildlife.
+- **Moisture resistance:** Measured water absorption was 1.33% for the composite versus 2.82% for pure PETG, which matters for long-term outdoor deployment.
 
 3. **Manufacturing & 3D Printing Process**
 
 - **Filament Production:** Managed end-to-end filament manufacturing: grinding PETG to increase surface area, mixing with $CaCO_{3}$, and producing filament via a custom extruder.
 - **Process Optimization:** Introduced a vacuum drying step prior to extrusion to remove moisture from hygroscopic PETG and prevent porosity and printing defects.
-- **Mechanical Validation:** Conducted ASTM D638 "dog-bone" tensile tests on the composite using a Universal Testing Machine. Results showed reduced ductility compared to pure PETG but improved real-world durability for protecting electronics in harsh forest environments.
+- **Mechanical validation:** ASTM D638 "dog-bone" tensile tests on a Universal Testing Machine showed the composite is less ductile than pure PETG but tougher in practice, which suits protecting electronics in the field.
 
 ## Notes
 
-This project balances low-power RF engineering, sustainable monitoring goals, and material/process innovations to enable long-lived, off-grid environmental sensors.
+The project spans three areas: low-power RF for off-grid transmission, an energy-harvesting budget that sustains it, and a locally produced PETG/$CaCO_{3}$ filament for the housing.

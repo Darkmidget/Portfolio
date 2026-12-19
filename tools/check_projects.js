@@ -104,5 +104,51 @@ for (const d of fs.readdirSync(PROJ)) {
   }
 }
 
+// Validate career.js, roles.json, and optional spec.resume blocks
+const rolesPath = path.join(ROOT, 'src', 'data', 'roles.json');
+const careerPath = path.join(ROOT, 'src', 'data', 'career.js');
+let validRoleIds = new Set();
+
+if (fs.existsSync(rolesPath)) {
+  try {
+    const rolesJson = JSON.parse(fs.readFileSync(rolesPath, 'utf8'));
+    if (!Array.isArray(rolesJson.roles)) err('roles.json', 'missing "roles" array');
+    else {
+      for (const r of rolesJson.roles) {
+        if (!r.id) { err('roles.json', 'role entry missing "id"'); continue; }
+        validRoleIds.add(r.id);
+        for (const pid of r.featuredProjects || []) {
+          if (!ids.has(pid)) err(`roles.json:${r.id}`, `featuredProjects references unknown id "${pid}"`);
+        }
+      }
+    }
+  } catch (e) {
+    err('roles.json', `invalid JSON: ${e.message}`);
+  }
+}
+
+if (fs.existsSync(careerPath)) {
+  const csb = { window: {}, module: { exports: {} } };
+  csb.window = csb;
+  try {
+    vm.runInNewContext(fs.readFileSync(careerPath, 'utf8'), csb, { filename: 'src/data/career.js' });
+    const c = csb.CAREER_DATA;
+    if (!c) err('career.js', 'does not define CAREER_DATA');
+    else {
+      for (const req of ['contact', 'profiles', 'education', 'experience', 'leadership', 'awards']) {
+        if (!c[req]) err('career.js', `missing "${req}"`);
+      }
+      for (const exp of c.experience || []) {
+        if (exp.projectId && !ids.has(exp.projectId)) err('career.js', `experience "${exp.id}" references unknown projectId "${exp.projectId}"`);
+      }
+      for (const l of c.leadership || []) {
+        if (l.projectId && !ids.has(l.projectId)) err('career.js', `leadership "${l.id}" references unknown projectId "${l.projectId}"`);
+      }
+    }
+  } catch (e) {
+    err('career.js', `syntax/runtime error: ${e.message}`);
+  }
+}
+
 console.log(`\n${errors} error(s), ${warnings} warning(s)`);
 process.exit(errors ? 1 : 0);
