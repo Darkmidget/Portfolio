@@ -3,6 +3,15 @@ const PROJECT_lite3_robot_dog_ros2 = {
   title: "Lite3 Robot Dog: Autonomous ROS 2 Maze Mission",
   status: "completed",
   category: "Robotics",
+  ownership: "Lead Autonomy Engineer · 209/211 commits (99%)",
+  outcome: "Full autonomous maze stack on 10-core CPU-only quadruped; IMU link 3–6 Hz → 87–186 Hz",
+  evidence: ["Hardware Video", "Simulation", "Hardware"],
+  brief: {
+    problem: "Navigate an unknown 3×5 maze of ramps, stairs, and curtains autonomously within 12 minutes on a 10-core, 6 GB RAM CPU-only onboard computer.",
+    approach: "Built a 580-node BehaviorTree.CPP v4 mission controller over ROS 2 Humble, Nav2 (DWB + Smac), slam_toolbox, custom BFS tile explorer, and team-trained YOLOv8n detectors.",
+    role: "Lead software & autonomy integration (209 of 211 commits, 16 merged PRs) across perception, SLAM/Nav2, CPU budgeting, and 3 simulators.",
+    result: "Validated in MuJoCo, Gazebo, 2D BT sim, and real plywood arena runs; cut YOLO CPU load from ~6 of 10 cores and lifted standing IMU rate from 3–6 Hz to 87–186 Hz."
+  },
   tags: ["ROS 2", "Nav2", "SLAM", "Behaviour Trees", "Quadruped", "YOLO", "CPU Optimisation", "C++", "Python", "MuJoCo", "Gazebo", "AI-Assisted Development"],
   thumbnail: "resources/Pictures/lite3-robot-dog-ros2/team_photo.jpg",
   thumbnailFit: "contain",

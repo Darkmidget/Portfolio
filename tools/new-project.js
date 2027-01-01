@@ -39,6 +39,16 @@ const spec = `const ${varName} = {
   title: ${JSON.stringify(title)},
   status: "in-progress",          // completed | in-progress | planning | on-hold
   category: "Electronics",        // keep to a few broad categories (see AI_CONTEXT.md)
+  roles: ["embedded-hw"],         // domains from src/data/roles.json
+  ownership: "",                  // e.g. "Lead Hardware Engineer"
+  outcome: "",                    // 1-line verified result shown on the card
+  evidence: ["Hardware"],         // e.g. "Hardware Video", "Simulation", "Award", "Paper", "Code"
+  brief: {
+    problem: "",
+    approach: "",
+    role: "",
+    result: ""
+  },
   tags: ["Tag 1", "Tag 2"],       // first 3 show on the card
   thumbnail: "",                  // e.g. "resources/Pictures/${id}/cover.jpg"
   date: "${year}",
@@ -94,6 +104,14 @@ Plain-English overview first, then the engineering detail. A block diagram helps
 graph LR
   A[Input] --> B[Processing] --> C[Output]
 \`\`\`
+
+## Key engineering decisions & adaptations
+
+> [!DECISION]
+> State the key architectural or design choice and why alternatives were rejected.
+
+> [!ADAPTATION]
+> State what broke in testing or hardware and how you adapted.
 
 ## Engineering highlights
 

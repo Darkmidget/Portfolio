@@ -26,6 +26,17 @@ Designing a discrete regulator requires carefully chosen components that form a 
 - **Voltage Reference:** A **TL431** adjustable shunt regulator was selected to provide a precise, temperature-stable comparison level (5.8V and 2.495V).
 - **Pass Transistor:** In the final iteration, a heavy-duty **PMOS Transistor (IRF4905S)** was chosen as the series regulating element to handle the massive current.
 
+## Key engineering decisions & adaptations
+
+> [!PIVOT]
+> **NMOS → PMOS + Bang-Bang Hysteresis:** Iteration 1's high-side NMOS required bootstrap/charge-pump gate drive above 12V. Switching to a PMOS pass element simplified gate drive, and replacing linear PID with a bang-bang hysteresis loop guaranteed unconditional stability under varying loads.
+
+| Design Challenge | Trade-off | Resolution |
+|---|---|---|
+| High-side pass element | NMOS (lower $R_{DS(on)}$, complex gate boost) vs. PMOS | **PMOS (IRF4905S)** for simple ground-referenced gate drive and LDO capability |
+| Control loop stability | Linear PID (oscillation risk) vs. Bang-Bang | **Bang-Bang hysteresis** for unconditional stability + **RC snubbers** to damp switching EMI |
+| Manufacturing risk | Single-board all-in vs. staged | **Split into Iter 2A (full safety) & 2B** to isolate assembly risks |
+
 ---
 
 ## Iteration 1: The NMOS Proof of Concept

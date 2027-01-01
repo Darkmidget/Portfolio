@@ -90,3 +90,166 @@
   font-size: 0.95rem;
   color: var(--color-text);
 }
+.project-specs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.project-specs-head h3 { margin-bottom: 0; }
+.project-specs:not(.expanded) .spec-item-extra { display: none; }
+.specs-toggle {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-primary-hover);
+  border-radius: var(--radius-full);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.78rem;
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+.specs-toggle:hover { border-color: var(--color-primary); }
+
+/* Reading progress bar */
+.reading-progress {
+  position: fixed;
+  top: var(--navbar-h);
+  left: 0;
+  height: 2px;
+  width: 0;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  z-index: 90;
+  transition: width 80ms linear;
+}
+
+.project-detail-lead {
+  font-size: 1.05rem;
+  color: var(--color-text-secondary);
+  line-height: 1.7;
+  max-width: 760px;
+  margin-bottom: var(--space-4);
+}
+
+/* 2-Column Storyboard Layout */
+.project-detail-container { max-width: 1160px; }
+.project-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: var(--space-10);
+  align-items: start;
+}
+.project-detail-main { min-width: 0; }
+
+/* Borderless Sticky Outline Rail */
+.project-toc-aside {
+  position: sticky;
+  top: calc(var(--navbar-h) + var(--space-6));
+}
+.project-toc-rail {
+  border-left: 1px solid var(--color-border);
+  padding-left: var(--space-4);
+  max-height: calc(100vh - var(--navbar-h) - 3rem);
+  overflow-y: auto;
+}
+.project-toc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-3);
+}
+.project-toc-time {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.project-toc-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.toc-link {
+  display: block;
+  padding: 0.3rem 0.5rem;
+  border-left: 2px solid transparent;
+  margin-left: calc(-1 * var(--space-4) - 1px);
+  padding-left: var(--space-4);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--transition), border-color var(--transition);
+}
+.toc-link.toc-sub { padding-left: calc(var(--space-4) + 0.75rem); font-size: 0.76rem; }
+.toc-link:hover { color: var(--color-text); }
+.toc-link.active {
+  color: var(--color-primary-hover);
+  border-left-color: var(--color-primary);
+  font-weight: 500;
+}
+
+.project-toc-mobile {
+  display: none;
+  margin-bottom: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3) 0;
+}
+.project-toc-mobile summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.project-toc-mobile .project-toc-nav { margin-top: var(--space-3); }
+.project-toc-mobile .toc-link { margin-left: 0; padding-left: var(--space-3); }
+
+@media (max-width: 1080px) {
+  .project-detail-layout { grid-template-columns: minmax(0, 1fr); }
+  .project-toc-aside { display: none; }
+  .project-toc-mobile { display: block; }
+}
+
+/* Minimal Bottom Pager */
+.project-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-border);
+}
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  text-decoration: none;
+  max-width: 48%;
+}
+.pager-next { text-align: right; align-items: flex-end; }
+.pager-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.pager-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: color var(--transition);
+}
+.pager-link:hover .pager-title { color: var(--color-primary-hover); }
+@media (max-width: 640px) {
+  .project-pager { flex-direction: column; }
+  .pager-link { max-width: 100%; }
+}

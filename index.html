@@ -36,16 +36,12 @@
       <div class="container">
         <div class="hero-grid">
           <div class="hero-content animate-in">
-            <div class="hero-label">
-              <span class="dot"></span>
-              Available for opportunities
-            </div>
             <h1>Vincent Ho</h1>
-            <p class="hero-subtitle">
+            <p class="hero-subtitle" id="hero-subtitle">
               Stripping away the noise to build high-impact solutions through code, hardware, and creative engineering.
             </p>
             <div class="hero-actions">
-              <a href="projects.html" class="btn btn-primary">
+              <a href="projects.html" class="btn btn-primary" id="hero-primary-cta">
                 View Projects
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                   stroke-linecap="round">
@@ -62,34 +58,39 @@
       </div>
     </section>
 
-    <!-- Projects call-to-action -->
-    <section class="section section-alt projects-cta">
+    <!-- Selected Work -->
+    <section class="section section-alt" id="featured-section">
       <div class="container">
-        <h2 class="section-title">Projects</h2>
-        <p class="section-subtitle">Robotics, power electronics, semiconductor devices and embedded systems: each project
-          covers the problem, my role, the engineering detail and the results.</p>
-        <a href="projects.html" class="btn btn-primary">
-          View Projects
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round">
-            <line x1="5" y1="12" x2="19" y2="12" />
-            <polyline points="12 5 19 12 12 19" />
-          </svg>
-        </a>
+        <div class="section-header-row">
+          <div>
+            <h2 class="section-title" id="featured-title">Selected Work</h2>
+            <div class="domain-tabs" id="home-domain-tabs" role="tablist" aria-label="Project domains"></div>
+          </div>
+          <a href="projects.html" class="editorial-link" id="featured-all-link">All projects &rarr;</a>
+        </div>
+        <div class="projects-grid" id="featured-projects"></div>
+      </div>
+    </section>
+
+    <!-- Background -->
+    <section class="section" id="background-section">
+      <div class="container">
+        <h2 class="section-title">Background</h2>
+        <div class="milestone-list" id="background-list"></div>
       </div>
     </section>
 
     <!-- Skills -->
-    <section class="section">
+    <section class="section section-alt">
       <div class="container">
-        <h2 class="section-title">Skills &amp; Technologies</h2>
-        <p class="section-subtitle">Technologies, tools, and domains I work with. Always learning and expanding.</p>
+        <h2 class="section-title">Skills &amp; Tools</h2>
+        <p class="section-subtitle">Click any tool or domain to browse related projects.</p>
         <div class="skills-grid" id="skills-grid"></div>
       </div>
     </section>
 
     <!-- Quick About -->
-    <section class="section section-alt">
+    <section class="section">
       <div class="container">
         <h2 class="section-title">About</h2>
         <div style="max-width: 680px;">
@@ -113,8 +114,12 @@
     window.__onProjectsLoaded = function () {
       renderNavbar('home');
       renderFooter();
-      renderSkills();
-      renderStats();
+      if (typeof initHomePage === 'function') {
+        initHomePage();
+      } else {
+        renderSkills();
+        renderStats();
+      }
     };
   </script>
   <script src="src/data/projects/loader.js"></script>

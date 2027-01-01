@@ -3,6 +3,15 @@ const PROJECT_fpga_signal_processor = {
   title: "FPGA Random Number Generator & Game of Life (V1 & V2)",
   status: "completed",
   category: "Electronics",
+  ownership: "Lead Electronics & Systems Integration Developer",
+  outcome: "Native Verilog FPGA Game of Life + SSRN Preprint & GitHub Repo",
+  evidence: ["Hardware Video", "Hardware", "Paper", "Code"],
+  brief: {
+    problem: "Seed Conway's Game of Life with high-entropy biometric randomness without bottlenecking a microcontroller over raw image transfers.",
+    approach: "Evolved from V1 (FeatherWing M4 compressing fingerprints over UART to an FPGA Verilog randomizer) to V2 (fully native hardware-accelerated Verilog implementation on FPGA).",
+    role: "Led electronics integration, M4 C++ firmware, bidirectional UART/SPI protocol, and Fusion 360 enclosure.",
+    result: "Delivered working V1 & V2 hardware prototypes, open-sourced V2 on GitHub, and published technical write-up on SSRN."
+  },
   tags: ["FPGA", "Verilog", "C++", "FeatherWing M4", "UART", "SPI", "Conway's Game of Life", "CAD"],
   thumbnail: "resources/Pictures/fpga-signal-processor/rendered.png",
   date: "2026",

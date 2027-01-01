@@ -3,6 +3,16 @@ const PROJECT_toilet_cleaning_robot = {
   title: "Toilet Cleaning Robot",
   status: "completed",
   category: "Work / Internship",
+  roles: ["multidisciplinary", "robotics", "embedded-hw", "software-ai"],
+  ownership: "Robotics R&D Intern · Griffin Labs",
+  outcome: "Digital twin approved hardware build; ≥95% surface coverage toolpaths",
+  evidence: ["Hardware Video", "Sim Video", "Simulation", "Internship", "NDA"],
+  brief: {
+    problem: "Develop a full autonomy stack for a commercial toilet-cleaning robot before the physical hardware existed.",
+    approach: "Co-built a Gazebo digital twin to settle LiDAR placement, then implemented greedy frontier exploration, MPPI navigation, stance alignment, and end-effector-aware 3D toolpaths in ROS 2 Humble.",
+    role: "Robotics R&D Intern owning simulation environment, frontier exploration, mission-oriented navigation, and sim-to-hardware debugging.",
+    result: "Director approved physical LiDAR mounting from digital-twin results; algorithms deployed onto physical hardware and integrated into Griffin Labs' stack."
+  },
   tags: ["ROS2 Humble", "MPPI", "Behavior Trees", "Gazebo", "Digital Twin"],
   thumbnail: "resources/Pictures/toilet-cleaning-robot/cover.png",
   date: "2025",

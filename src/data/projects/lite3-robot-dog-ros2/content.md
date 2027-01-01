@@ -58,6 +58,24 @@ My parts:
 
 ---
 
+## Key engineering decisions & adaptations
+
+> [!DECISION]
+> **CPU-first architecture over GPU offloading:** The onboard computer has 10 CPU cores, 6 GB RAM, and no GPU. We capped YOLO detector threads, relayed depth at 5 Hz, and moved heavy planning to lightweight C++ plugins.
+
+> [!ADAPTATION]
+> **Real-hardware pivots:** Tried 4 Nav2 local planners before settling on DWB + Smac lattice; fixed a vendor-bridge bottleneck that throttled standing IMU updates from 3–6 Hz up to 87–186 Hz; and switched off QR decoding on competition morning when steep wall angles prevented reliable reads.
+
+| Challenge | Options Considered | Choice & Adaptation |
+|---|---|---|
+| Local path planning | MPPI, Rotation Shim, RPP, DWB | **DWB + Smac lattice** after real-robot and Gazebo tests showed better stability on ramps |
+| Onboard compute | Full-rate detectors vs. budgeted | **Capped detector CPU** (from ~6 of 10 cores) + 5 Hz depth relay |
+| Vendor bridge IMU lag | Default topic rate vs. bridge fix | **Fixed odom_tf_bridge** to lift standing IMU rate from 3–6 Hz to 87–186 Hz |
+| Steep-angle QR codes | `quirc` decoder vs. VLM flag | **Disabled `quirc` on competition morning**; used VLM prompt to flag code presence |
+| Validation | Real robot only vs. multi-sim | **MuJoCo + Gazebo + 2D BT turtle sim** to test 580-node logic safely |
+
+---
+
 ## What the dog sees
 
 > [!NOTE]

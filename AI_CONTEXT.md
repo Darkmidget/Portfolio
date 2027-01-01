@@ -33,9 +33,9 @@ Portfolio/
 ## Load order (every page)
 
 1. The page defines `window.__onProjectsLoaded = () => { render… }`.
-2. `loader.js` fetches `manifest.json` (no-cache), loads every `<id>/spec.js`.
-3. Then loads in order: `projects.js` → `vendor/marked.min.js` → `icons.js` →
-   `utils.js` → `parser.js` → `components.js` → `renderers.js` → `app.js`.
+2. `loader.js` fetches `manifest.json` and `src/data/roles.json` (no-cache), loads every `<id>/spec.js`.
+3. Then loads in order: `projects.js` → `career.js` (if not already loaded) → `vendor/marked.min.js` → `icons.js` →
+   `utils.js` → `catalog.js` → `parser.js` → `components.js` → `renderers.js` → `app.js`.
 4. Calls `__onProjectsLoaded()`.
 
 Inline page scripts must not call these helpers before step 4. Put that code
@@ -70,7 +70,7 @@ update there.
 - Math: `$inline$`, `$$display$$`, rendered with KaTeX (loaded only if used).
 - Diagrams: a fenced code block with the language `mermaid`, rendered by Mermaid
   (loaded only if used).
-- Callouts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`.
+- Callouts: `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`, `[!DECISION]`, `[!ADAPTATION]`, `[!PIVOT]`.
 - Headings get ids, so you can link to a section: `project.html?id=x#results`.
 - Paths are relative to the site root: `resources/Pictures/<id>/file.png`.
 

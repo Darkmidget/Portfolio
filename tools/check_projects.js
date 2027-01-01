@@ -51,6 +51,7 @@ const listed = new Set(manifest.projects);
 const required = ['id', 'title', 'status', 'category', 'tags', 'date', 'summary'];
 const statuses = ['completed', 'in-progress', 'planning', 'on-hold'];
 const ids = new Set();
+const loadedProjects = [];
 
 console.log(`Checking ${manifest.projects.length} projects in manifest.json\n`);
 
@@ -76,6 +77,15 @@ for (const entry of manifest.projects) {
   if (ids.has(id)) err(id, 'duplicate id');
   ids.add(id);
   if (p.status && !statuses.includes(p.status)) warn(id, `status "${p.status}" is not one of ${statuses.join(', ')}`);
+  if (p.evidence !== undefined && !Array.isArray(p.evidence)) err(id, 'evidence must be an array');
+  if (p.roles !== undefined && !Array.isArray(p.roles)) err(id, 'roles must be an array');
+  if (p.brief !== undefined && (typeof p.brief !== 'object' || Array.isArray(p.brief))) err(id, 'brief must be an object');
+  if (p.links) {
+    for (const lk of ['paper', 'video', 'slides']) {
+      if (p.links[lk]) checkPath(id, p.links[lk], `links.${lk}`);
+    }
+  }
+  loadedProjects.push(p);
   if (!Array.isArray(p.tags)) err(id, 'tags must be an array');
   if (!p.thumbnail) warn(id, 'no thumbnail - card shows a placeholder icon');
   else checkPath(id, p.thumbnail, 'thumbnail');
@@ -119,6 +129,14 @@ if (fs.existsSync(rolesPath)) {
         validRoleIds.add(r.id);
         for (const pid of r.featuredProjects || []) {
           if (!ids.has(pid)) err(`roles.json:${r.id}`, `featuredProjects references unknown id "${pid}"`);
+        }
+      }
+      for (const p of loadedProjects) {
+        for (const r of p.roles || []) {
+          if (r !== 'all' && !validRoleIds.has(r)) err(p.id, `roles contains unknown role "${r}"`);
+        }
+        for (const r of p.resume?.roles || []) {
+          if (r !== 'all' && !validRoleIds.has(r)) err(p.id, `resume.roles contains unknown role "${r}"`);
         }
       }
     }

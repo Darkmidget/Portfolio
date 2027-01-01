@@ -3,6 +3,15 @@ const PROJECT_linear_regulator_boost_converter = {
   title: "Linear Regulator & Boost Converter",
   status: "completed",
   category: "Electronics",
+  ownership: "Hardware & PCB Designer",
+  outcome: "8A passive sustained / 30A forced-air · ~$7.50 BOM on 4-layer PCB",
+  evidence: ["Hardware", "Simulation", "Bench Test"],
+  brief: {
+    problem: "Deliver dual 10V and 5V high-current power rails using only discrete components without off-the-shelf regulator ICs or unstable PID loops.",
+    approach: "Pivoted from an NMOS pass element (complex bootstrap gate drive) to a PMOS bang-bang hysteresis controller with dense RC EMI snubbers and active thermal/30A cutoff.",
+    role: "Designed LTSpice simulations, 4-layer PCB layouts (Iter 1, 2A, 2B), and benchtop thermal/EMI debugging.",
+    result: "Achieved 8A sustained passive (>5 min) and 30A forced-air current limit at ~$7.50 BOM cost."
+  },
   tags: ["Power Electronics", "Simulation", "Linear Regulator", "Boost Converter", "LTSpice", "PCB", "High Current", "Protection Circuits", "EMI Damping", "Bang-Bang Control"],
   thumbnail: "resources/Pictures/linear-regulator-boost-converter/cover.png",
   date: "2026",
