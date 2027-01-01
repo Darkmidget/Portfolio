@@ -158,7 +158,7 @@
     const limit = (!domainId || domainId === 'all') ? 6 : 4;
     if (featured.length >= limit) return featured.slice(0, limit);
     const rest = sorted.filter((p) => !p.featured);
-    return featured.concat(rest).slice(0, limit);
+    return sortProjects(featured.concat(rest).slice(0, limit));
   }
 
   function getSkillProjectMatches(projects, skillName) {
