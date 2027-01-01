@@ -3,7 +3,6 @@ const PROJECT_tunable_gelatin_dra = {
   title: "Tunable Gelatin-based Dielectric Resonator Antenna (DRA)",
   status: "completed",
   category: "Electromagnetic Waves",
-  tier: "standard",
   ownership: "RF & Materials Researcher",
   outcome: "-20.74 dB S11 at 900 MHz · 75% smaller than traditional DRA",
   evidence: ["Hardware", "Simulation", "Bench Test"],

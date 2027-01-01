@@ -22,17 +22,6 @@
     { key: 'other', label: 'Link', icon: 'link', variant: 'btn-outline' }
   ];
 
-  const DEFAULT_ALL_FEATURED = [
-    'lite3-robot-dog-ros2',
-    'advanced-feedback-control-drone',
-    'toilet-cleaning-robot',
-    'firefighter-display',
-    'fpga-signal-processor',
-    'sic-vdmos-tcad'
-  ];
-
-  const TIER_RANK = { flagship: 0, standard: 1, archive: 2 };
-
   const SKILL_TOKEN_MAP = {
     'ros 2 (humble)': 'ros',
     'behavior trees (bt.cpp / groot2 / pytrees)': 'behavior tree',
@@ -79,7 +68,8 @@
     return {
       id: params.get('id') || '',
       domain: validDomain,
-      q: params.get('q') || ''
+      q: params.get('q') || '',
+      featured: params.get('featured') === '1'
     };
   }
 
@@ -88,6 +78,7 @@
     if (ctx.id) params.set('id', ctx.id);
     if (ctx.domain && ctx.domain !== 'all') params.set('domain', ctx.domain);
     if (ctx.q) params.set('q', ctx.q);
+    if (ctx.featured) params.set('featured', '1');
     const qs = params.toString();
     return qs ? `${page}?${qs}` : page;
   }
@@ -119,10 +110,6 @@
       });
     }
 
-    const tier = project.tier && TIER_RANK[project.tier] !== undefined
-      ? project.tier
-      : (project.status === 'planning' ? 'archive' : (project.featured ? 'flagship' : 'standard'));
-
     const specs = project.specs || {};
     const ownership = project.ownership || specs['My Role'] || project.resume?.roleTitle || '';
     const outcome = project.outcome || specs['Result'] || specs['Rank'] || specs['Awards'] || '';
@@ -142,7 +129,6 @@
     ];
 
     return {
-      tier,
       domains: Array.from(domainSet),
       ownership,
       outcome,
@@ -155,44 +141,24 @@
     if (!domainId || domainId === 'all') return true;
     const meta = getProjectMeta(project);
     if (domainId === 'multidisciplinary') {
-      return meta.domains.includes('multidisciplinary') || meta.tier === 'flagship';
+      return meta.domains.includes('multidisciplinary') || Boolean(project.featured);
     }
     return meta.domains.includes(domainId);
   }
 
-  function sortProjects(projects, domainId) {
-    const domain = getDomainById(domainId);
-    const curated = domain && Array.isArray(domain.featuredProjects) ? domain.featuredProjects : [];
+  function sortProjects(projects) {
     const dateVal = typeof window._projectDateValue === 'function' ? window._projectDateValue : () => 0;
-
-    return (projects || []).slice().sort((a, b) => {
-      if (curated.length) {
-        const ia = curated.indexOf(a.id);
-        const ib = curated.indexOf(b.id);
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-      }
-      const ma = getProjectMeta(a);
-      const mb = getProjectMeta(b);
-      const ta = TIER_RANK[ma.tier] ?? 1;
-      const tb = TIER_RANK[mb.tier] ?? 1;
-      if (ta !== tb) return ta - tb;
-      if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
-      return dateVal(b) - dateVal(a);
-    });
+    return (projects || []).slice().sort((a, b) => dateVal(b) - dateVal(a));
   }
 
   function getHomepageFeatured(projects, domainId) {
-    if (!domainId || domainId === 'all') {
-      const byId = new Map((projects || []).map((p) => [p.id, p]));
-      const picked = DEFAULT_ALL_FEATURED.map((id) => byId.get(id)).filter(Boolean);
-      if (picked.length >= 6) return picked.slice(0, 6);
-      const rest = sortProjects(projects, 'all').filter((p) => !picked.includes(p));
-      return picked.concat(rest).slice(0, 6);
-    }
     const matching = (projects || []).filter((p) => matchesDomain(p, domainId));
-    return sortProjects(matching, domainId).slice(0, 4);
+    const sorted = sortProjects(matching);
+    const featured = sorted.filter((p) => Boolean(p.featured));
+    const limit = (!domainId || domainId === 'all') ? 6 : 4;
+    if (featured.length >= limit) return featured.slice(0, limit);
+    const rest = sorted.filter((p) => !p.featured);
+    return featured.concat(rest).slice(0, limit);
   }
 
   function getSkillProjectMatches(projects, skillName) {
@@ -210,17 +176,8 @@
   }
 
   function getAdjacentProjects(projects, projectId, domainId) {
-    const current = (projects || []).find((p) => p.id === projectId);
-    const currentMeta = getProjectMeta(current);
-    const includeArchive = currentMeta && currentMeta.tier === 'archive';
-
     const pool = sortProjects(
-      (projects || []).filter((p) => {
-        if (!matchesDomain(p, domainId)) return false;
-        const m = getProjectMeta(p);
-        return includeArchive || m.tier !== 'archive';
-      }),
-      domainId
+      (projects || []).filter((p) => matchesDomain(p, domainId))
     );
 
     const index = pool.findIndex((p) => p.id === projectId);

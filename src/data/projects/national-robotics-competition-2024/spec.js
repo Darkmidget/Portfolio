@@ -3,7 +3,6 @@ const PROJECT_national_robotics_competition_2024 = {
   title: "National Robotics Competition (NRC) 2024 — 1st Place",
   status: "completed",
   category: "Robotics",
-  tier: "standard",
   ownership: "Lead Programmer & Strategist",
   outcome: "1st Place in both Smorphi Pilot & Autonomous Challenges (2024)",
   evidence: ["Hardware", "Award"],

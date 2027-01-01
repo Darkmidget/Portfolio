@@ -39,7 +39,6 @@ const spec = `const ${varName} = {
   title: ${JSON.stringify(title)},
   status: "in-progress",          // completed | in-progress | planning | on-hold
   category: "Electronics",        // keep to a few broad categories (see AI_CONTEXT.md)
-  tier: "standard",               // flagship | standard | archive
   roles: ["embedded-hw"],         // domains from src/data/roles.json
   ownership: "",                  // e.g. "Lead Hardware Engineer"
   outcome: "",                    // 1-line verified result shown on the card

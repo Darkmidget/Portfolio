@@ -3,7 +3,6 @@ const PROJECT_exercising_spark = {
   title: "Exercising Spark",
   status: "completed",
   category: "Mobile App",
-  tier: "archive",
   roles: ["software-ai"],
   ownership: "Mobile App Developer",
   outcome: "Firebase + Google Maps + SQLite community fitness app",

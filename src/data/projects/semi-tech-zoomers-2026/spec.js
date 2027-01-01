@@ -3,7 +3,6 @@ const PROJECT_semi_tech_zoomers_2026 = {
   title: "SEMI TECH Zoomers Bootcamp 2.0: Hybrid Optical-Digital AI Inference",
   status: "completed",
   category: "Semiconductor",
-  tier: "standard",
   roles: ["semiconductor-rf", "software-ai"],
   ownership: "Team Member, Group 8 (SUTD)",
   outcome: "Completed SUTD cleanroom training, SSMC and Siltronic fab visits, and a hybrid Meta-ONN inference pitch",

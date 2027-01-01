@@ -3,7 +3,6 @@ const PROJECT_discrete_opamp = {
   title: "Discrete Multi-Stage BJT Audio Power Amplifier",
   status: "completed",
   category: "Electronics",
-  tier: "standard",
   ownership: "Analog Circuit Designer",
   outcome: "Gain >30, 30 Hz–1.5 MHz passband into 8 Ω on breadboard & LTSpice",
   evidence: ["Hardware", "Simulation", "Bench Test"],

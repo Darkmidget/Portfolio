@@ -3,7 +3,6 @@ const PROJECT_toilet_cleaning_robot = {
   title: "Toilet Cleaning Robot",
   status: "completed",
   category: "Work / Internship",
-  tier: "flagship",
   roles: ["multidisciplinary", "robotics", "embedded-hw", "software-ai"],
   ownership: "Robotics R&D Intern · Griffin Labs",
   outcome: "Digital twin approved hardware build; ≥95% surface coverage toolpaths",

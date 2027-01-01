@@ -3,7 +3,6 @@ const PROJECT_sic_vdmos_tcad = {
   title: "Silicon Carbide (SiC) VDMOS TCAD Simulation & Doping Optimization",
   status: "completed",
   category: "Semiconductor",
-  tier: "flagship",
   ownership: "Semiconductor Device Engineer (Group 05)",
   outcome: "Cut V_th by 7.20% & lowered R_DS(on) while holding 1.85 kV BVdss",
   evidence: ["Simulation"],

@@ -3,7 +3,6 @@ const PROJECT_firefighter_display = {
   title: "Adam & Eve — Firefighter HUD",
   status: "completed",
   category: "Hardware",
-  tier: "flagship",
   ownership: "Embedded & Hardware Lead",
   outcome: "Best Prototype Award (2025) · 83% human detection (IoU)",
   evidence: ["Hardware Video", "Hardware", "Award"],

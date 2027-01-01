@@ -3,7 +3,6 @@ const PROJECT_delivery_robot = {
   title: "Delivery Robot",
   status: "completed",
   category: "Robotics",
-  tier: "standard",
   roles: ["robotics", "embedded-hw"],
   ownership: "Robotics & Embedded Developer",
   outcome: "Autonomous ROS waypoint navigation with LiDAR, IMU & RTK-GPS",

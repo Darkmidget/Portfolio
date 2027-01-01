@@ -3,7 +3,6 @@ const PROJECT_semicon_apc_plasma_etch = {
   title: "Next-Gen Plasma Etch: Advanced Real-Time Monitoring (Semicon Tech Zoomer)",
   status: "completed",
   category: "Semiconductor",
-  tier: "standard",
   ownership: "Process & Virtual Metrology Engineer",
   outcome: "Closed-loop ML APC framework linking OES, RF & QMS to wafer etch",
   evidence: ["Simulation"],

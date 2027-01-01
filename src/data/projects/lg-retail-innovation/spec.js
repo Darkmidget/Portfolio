@@ -3,7 +3,6 @@ const PROJECT_lg_retail_innovation = {
   title: "Retail Innovation for LG Foods (Singapore)",
   status: "completed",
   category: "Retail Design",
-  tier: "archive",
   roles: ["multidisciplinary"],
   ownership: "Product & UX Researcher",
   outcome: "Low-cost supermarket shelf redesign for LG Foods Singapore",

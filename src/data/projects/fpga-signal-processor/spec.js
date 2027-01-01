@@ -3,7 +3,6 @@ const PROJECT_fpga_signal_processor = {
   title: "FPGA Random Number Generator & Game of Life (V1 & V2)",
   status: "completed",
   category: "Electronics",
-  tier: "flagship",
   ownership: "Lead Electronics & Systems Integration Developer",
   outcome: "Native Verilog FPGA Game of Life + SSRN Preprint & GitHub Repo",
   evidence: ["Hardware Video", "Hardware", "Paper", "Code"],

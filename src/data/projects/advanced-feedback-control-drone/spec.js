@@ -3,7 +3,6 @@ const PROJECT_advanced_feedback_control_drone = {
   title: "Advanced Feedback Control (Drone)",
   status: "completed",
   category: "Robotics",
-  tier: "flagship",
   ownership: "Control & Perception Engineer",
   outcome: "12 balloon hits day & night · 10–13 ms/frame on Hailo-8",
   evidence: ["Hardware Video", "Hardware"],

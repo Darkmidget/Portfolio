@@ -3,7 +3,6 @@ const PROJECT_linear_regulator_boost_converter = {
   title: "Linear Regulator & Boost Converter",
   status: "completed",
   category: "Electronics",
-  tier: "flagship",
   ownership: "Hardware & PCB Designer",
   outcome: "8A passive sustained / 30A forced-air · ~$7.50 BOM on 4-layer PCB",
   evidence: ["Hardware", "Simulation", "Bench Test"],

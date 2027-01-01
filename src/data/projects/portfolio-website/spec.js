@@ -3,7 +3,6 @@ const PROJECT_portfolio_website = {
   title: "Portfolio Website",
   status: "in-progress",
   category: "Web Dev",
-  tier: "archive",
   roles: ["software-ai"],
   ownership: "Solo Developer & Designer",
   outcome: "Zero-build static site on GitHub Pages with custom Markdown/KaTeX/Mermaid engine",

@@ -40,10 +40,12 @@
       <div class="container">
         <div class="gallery-toolbar">
           <div class="domain-tabs" id="domain-tabs" role="tablist" aria-label="Filter by domain"></div>
-          <input type="text" class="search-input" placeholder="Search..." aria-label="Search projects">
+          <div class="gallery-controls">
+            <button type="button" class="featured-toggle" id="featured-toggle" aria-pressed="false">Featured</button>
+            <input type="text" class="search-input" placeholder="Search..." aria-label="Search projects">
+          </div>
         </div>
-        <div class="projects-grid" id="all-projects"></div>
-        <section class="archive-section" id="archive-section"></section>
+        <div class="projects-timeline" id="all-projects"></div>
       </div>
     </section>
   </main>

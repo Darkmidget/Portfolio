@@ -3,7 +3,6 @@ const PROJECT_lendah = {
   title: "LendAh",
   status: "completed",
   category: "Social Fintech",
-  tier: "archive",
   roles: ["software-ai"],
   ownership: "Cloud & Backend Developer",
   outcome: "Serverless AWS Lambda + DynamoDB + Cognito prototype",

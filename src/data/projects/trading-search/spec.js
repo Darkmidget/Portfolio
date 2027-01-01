@@ -3,7 +3,6 @@ const PROJECT_trading_search = {
   title: "Trading Search",
   status: "planning",
   category: "Finance",
-  tier: "archive",
   roles: ["software-ai"],
   ownership: "Solo Researcher",
   outcome: "Early research & algorithm exploration",

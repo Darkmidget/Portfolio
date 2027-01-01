@@ -3,7 +3,6 @@ const PROJECT_3d_food_extruder = {
   title: "3D Food Extruder",
   status: "completed",
   category: "Robotics",
-  tier: "archive",
   roles: ["embedded-hw", "multidisciplinary"],
   ownership: "Co-Designer & Embedded Developer",
   outcome: "Finalist, IKEA Young Designer Award (2019)",

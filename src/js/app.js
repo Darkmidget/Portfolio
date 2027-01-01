@@ -101,15 +101,21 @@ function renderBackground(domainId = 'all') {
 // ─── All Projects (Gallery Page) ───────────
 function renderAllProjects() {
   const container = document.getElementById('all-projects');
-  const archiveSection = document.getElementById('archive-section');
   const searchInput = document.querySelector('.search-input');
   const domainContainer = document.getElementById('domain-tabs');
+  const featuredToggle = document.getElementById('featured-toggle');
   if (!container) return;
 
   let ctx = CATALOG.getUrlContext();
   if (searchInput && ctx.q) searchInput.value = ctx.q;
 
   const allProjects = PORTFOLIO_DATA.projects;
+
+  function syncFeaturedToggle() {
+    if (!featuredToggle) return;
+    featuredToggle.classList.toggle('active', Boolean(ctx.featured));
+    featuredToggle.setAttribute('aria-pressed', String(Boolean(ctx.featured)));
+  }
 
   function renderDomainTabs() {
     if (!domainContainer) return;
@@ -131,6 +137,15 @@ function renderAllProjects() {
     });
   }
 
+  if (featuredToggle) {
+    syncFeaturedToggle();
+    featuredToggle.addEventListener('click', () => {
+      ctx.featured = !ctx.featured;
+      syncFeaturedToggle();
+      applyFilters();
+    });
+  }
+
   if (searchInput) {
     searchInput.addEventListener('input', debounce(() => {
       ctx.q = searchInput.value.trim();
@@ -143,59 +158,56 @@ function renderAllProjects() {
     ctx.q = searchInput?.value.trim() || '';
     CATALOG.syncUrlContext(ctx);
 
-    const sorted = CATALOG.sortProjects(allProjects, ctx.domain);
-    const filtered = sorted.filter(p => {
+    const filtered = CATALOG.sortProjects(allProjects.filter(p => {
       if (!CATALOG.matchesDomain(p, ctx.domain)) return false;
+      if (ctx.featured && !p.featured) return false;
       if (query) {
         const meta = CATALOG.getProjectMeta(p);
         if (!meta.searchHaystack.includes(query)) return false;
       }
       return true;
-    });
+    }));
 
-    const core = [];
-    const archive = [];
-    filtered.forEach(p => {
-      const meta = CATALOG.getProjectMeta(p);
-      if (meta.tier === 'archive') archive.push(p);
-      else core.push(p);
-    });
-
-    if (core.length === 0 && archive.length === 0) {
+    if (filtered.length === 0) {
       container.innerHTML = `
-        <div class="empty-state" style="grid-column: 1/-1">
+        <div class="empty-state">
           <div class="empty-state-icon">${ICONS.search}</div>
-          <p>No projects match your search.</p>
+          <p>No projects match your filters.</p>
         </div>
       `;
-      if (archiveSection) archiveSection.innerHTML = '';
       return;
     }
 
-    container.innerHTML = core.length > 0
-      ? core.map(p => renderProjectCard(p, ctx)).join('')
-      : '';
-
-    if (archiveSection) {
-      if (archive.length === 0) {
-        archiveSection.innerHTML = '';
-      } else {
-        archiveSection.innerHTML = `
-          <h2 class="archive-heading">Earlier Work &amp; Explorations</h2>
-          <div class="archive-list">
-            ${archive.map(p => {
-              const href = CATALOG.buildUrl('project.html', { id: p.id, domain: ctx.domain });
-              return `
-                <a href="${href}" class="archive-row">
-                  <span class="archive-year">${p.date}</span>
-                  <span class="archive-title">${p.title}</span>
-                  <span class="archive-summary">${p.summary}</span>
-                </a>
-              `;
-            }).join('')}
-          </div>
-        `;
+    const groups = [];
+    const byYear = new Map();
+    filtered.forEach(p => {
+      const year = (String(p.date || '').match(/\d{4}/) || ['Other'])[0];
+      if (!byYear.has(year)) {
+        const bucket = { year, items: [] };
+        byYear.set(year, bucket);
+        groups.push(bucket);
       }
+      byYear.get(year).items.push(p);
+    });
+
+    if (groups.length >= 2 && filtered.length >= 5) {
+      container.innerHTML = groups.map(g => `
+        <section class="year-group">
+          <div class="year-group-header">
+            <h2 class="year-group-title">${g.year}</h2>
+            <span class="year-group-count">${g.items.length} ${g.items.length === 1 ? 'project' : 'projects'}</span>
+          </div>
+          <div class="projects-grid">
+            ${g.items.map(p => renderProjectCard(p, ctx)).join('')}
+          </div>
+        </section>
+      `).join('');
+    } else {
+      container.innerHTML = `
+        <div class="projects-grid">
+          ${filtered.map(p => renderProjectCard(p, ctx)).join('')}
+        </div>
+      `;
     }
   }
 

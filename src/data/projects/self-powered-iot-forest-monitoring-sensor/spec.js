@@ -3,7 +3,6 @@ const PROJECT_self_powered_iot_forest_monitoring_sensor = {
   title: "Self-Powered IoT Forest Monitoring Sensor",
   status: "completed",
   category: "Hardware",
-  tier: "standard",
   ownership: "IoT & Materials Engineer",
   outcome: "30–50 MHz canopy-penetrating RF · 1.33% moisture absorption enclosure",
   evidence: ["Hardware", "Bench Test"],

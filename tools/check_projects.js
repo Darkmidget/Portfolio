@@ -50,7 +50,6 @@ const manifest = JSON.parse(fs.readFileSync(path.join(PROJ, 'manifest.json'), 'u
 const listed = new Set(manifest.projects);
 const required = ['id', 'title', 'status', 'category', 'tags', 'date', 'summary'];
 const statuses = ['completed', 'in-progress', 'planning', 'on-hold'];
-const tiers = ['flagship', 'standard', 'archive'];
 const ids = new Set();
 const loadedProjects = [];
 
@@ -78,7 +77,6 @@ for (const entry of manifest.projects) {
   if (ids.has(id)) err(id, 'duplicate id');
   ids.add(id);
   if (p.status && !statuses.includes(p.status)) warn(id, `status "${p.status}" is not one of ${statuses.join(', ')}`);
-  if (p.tier && !tiers.includes(p.tier)) warn(id, `tier "${p.tier}" is not one of ${tiers.join(', ')}`);
   if (p.evidence !== undefined && !Array.isArray(p.evidence)) err(id, 'evidence must be an array');
   if (p.roles !== undefined && !Array.isArray(p.roles)) err(id, 'roles must be an array');
   if (p.brief !== undefined && (typeof p.brief !== 'object' || Array.isArray(p.brief))) err(id, 'brief must be an object');

@@ -3,7 +3,6 @@ const PROJECT_sand_e_beach_cleaning_robot = {
   title: "Sand‑E — Beach Cleaning Robot",
   status: "completed",
   category: "Robotics",
-  tier: "flagship",
   ownership: "Project Lead (27-student team) & SOAR VP",
   outcome: "Field-tested at Pasir Ris Park; featured in The Straits Times",
   evidence: ["Hardware Video", "Hardware", "Press", "Simulation"],

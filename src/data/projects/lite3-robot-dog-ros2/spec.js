@@ -3,7 +3,6 @@ const PROJECT_lite3_robot_dog_ros2 = {
   title: "Lite3 Robot Dog: Autonomous ROS 2 Maze Mission",
   status: "completed",
   category: "Robotics",
-  tier: "flagship",
   ownership: "Lead Autonomy Engineer · 209/211 commits (99%)",
   outcome: "Full autonomous maze stack on 10-core CPU-only quadruped; IMU link 3–6 Hz → 87–186 Hz",
   evidence: ["Hardware Video", "Simulation", "Hardware"],
