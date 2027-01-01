@@ -3,6 +3,16 @@ const PROJECT_national_robotics_competition_2024 = {
   title: "National Robotics Competition (NRC) 2024 — 1st Place",
   status: "completed",
   category: "Robotics",
+  tier: "standard",
+  ownership: "Lead Programmer & Strategist",
+  outcome: "1st Place in both Smorphi Pilot & Autonomous Challenges (2024)",
+  evidence: ["Hardware", "Award"],
+  brief: {
+    problem: "Navigate and cover a competition arena rapidly with a shape-shifting Smorphi robot under tight setup time and sensor noise.",
+    approach: "Built a zero-sensor high-precision open-loop navigation system paired with a custom 1:1 path-mapping application.",
+    role: "Architected the open-loop path-mapping tool and cognitive-load-filtered operator interface.",
+    result: "Won 1st Place in both Smorphi Pilot and Smorphi Autonomous categories at NRC 2024."
+  },
   tags: ["Autonomous", "Smorphi", "Open-Loop", "Path Mapping", "Shape-Shifting"],
   thumbnail: "resources/Pictures/national-robotics-competition-2024/cover.png",
   date: "2024",

@@ -3,6 +3,16 @@ const PROJECT_firefighter_display = {
   title: "Adam & Eve — Firefighter HUD",
   status: "completed",
   category: "Hardware",
+  tier: "flagship",
+  ownership: "Embedded & Hardware Lead",
+  outcome: "Best Prototype Award (2025) · 83% human detection (IoU)",
+  evidence: ["Hardware Video", "Hardware", "Award"],
+  brief: {
+    problem: "Firefighter SCBA masks fog up in smoke, while handheld thermal cameras occupy a hand and force head-down viewing.",
+    approach: "Built a non-destructive helmet/mask retrofit combining an AXISFlying 256×196 thermal camera, Raspberry Pi 5 human detection, 2.4 GHz Wi-Fi streaming, and a custom optical HUD path.",
+    role: "Led hardware/embedded integration, custom optical lens path prototyping, and thermal-AI pipeline.",
+    result: "Won Best Prototype Award (SUTD 30.007, 2025); 83% IoU detection accuracy, 35–40 min operational durability, and 30-participant legibility validation."
+  },
   tags: ["Raspberry Pi", "Thermal Imaging", "Embedded", "AI", "Optics", "3D Printing", "Safety", "Business", "Product", "Public Safety", "helmet", "Electrical", "Mechanical"],
   thumbnail: "resources/Pictures/firefighter-display/cover.png",
   date: "2025",

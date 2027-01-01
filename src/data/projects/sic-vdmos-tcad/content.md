@@ -20,6 +20,11 @@ Silicon Carbide (SiC) is a wide-bandgap (WBG) semiconductor material offering si
 
 The **VDMOS (Vertical DMOS)** architecture is a proven planar-gate power device topology consisting of source regions, P-wells, a gate electrode, JFET region, N-drift layer, and drain substrate.
 
+## Key engineering decisions & trade-offs
+
+> [!DECISION]
+> **P-body epi doping reduction ($5\times 10^{16} \rightarrow 3\times 10^{16}\text{ cm}^{-3}$):** Lowering P-body doping reduces the built-in potential and conduction band barrier (2.72 eV → 2.70 eV) to achieve earlier channel inversion ($V_{th}$ −7.20%, $R_{DS(on)}$ −0.41%), while verifying via Silvaco Atlas that punch-through does not degrade the ~1.85 kV breakdown voltage (0.05% change).
+
 ---
 
 ## Baseline Device Structure & Parameter Extraction

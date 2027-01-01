@@ -68,6 +68,14 @@
     }
   };
 
+  let headingSlugCounts = {};
+  const uniqueSlug = (raw) => {
+    const base = slugify(raw) || 'section';
+    const count = (headingSlugCounts[base] || 0) + 1;
+    headingSlugCounts[base] = count;
+    return count === 1 ? base : `${base}-${count}`;
+  };
+
   // ─── Renderer overrides ──────────────────────────────────
   const renderer = {
     code(code, infostring) {
@@ -76,7 +84,7 @@
       return false; // default rendering
     },
     heading(text, level, raw) {
-      return `<h${level} id="${slugify(raw)}">${text}</h${level}>\n`;
+      return `<h${level} id="${uniqueSlug(raw)}">${text}</h${level}>\n`;
     },
     image(href, title, text) {
       const t = title ? ` title="${esc(title)}"` : '';
@@ -120,10 +128,10 @@
     }).join('');
   }
 
-  // > [!NOTE] style callouts (GitHub syntax)
+  // > [!NOTE] style callouts (GitHub syntax + DECISION / ADAPTATION / PIVOT)
   function applyCallouts(html) {
     return html.replace(
-      /<blockquote>\s*<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|ERROR)\]\s*(?:<br>)?/g,
+      /<blockquote>\s*<p>\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION|ERROR|DECISION|ADAPTATION|PIVOT)\]\s*(?:<br>)?/g,
       (_, kind) => `<blockquote class="callout callout-${kind.toLowerCase()}"><p><span class="callout-title">${kind.charAt(0) + kind.slice(1).toLowerCase()}</span>`
     );
   }
@@ -131,6 +139,7 @@
   function parseMarkdown(md) {
     if (!md) return '';
     configure();
+    headingSlugCounts = {};
     const src = preprocess(String(md).replace(/\r\n?/g, '\n'));
     if (typeof marked === 'undefined') {
       console.error('parseMarkdown: marked library not loaded');

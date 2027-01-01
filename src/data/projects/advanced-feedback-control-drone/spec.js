@@ -3,6 +3,16 @@ const PROJECT_advanced_feedback_control_drone = {
   title: "Advanced Feedback Control (Drone)",
   status: "completed",
   category: "Robotics",
+  tier: "flagship",
+  ownership: "Control & Perception Engineer",
+  outcome: "12 balloon hits day & night · 10–13 ms/frame on Hailo-8",
+  evidence: ["Hardware Video", "Hardware"],
+  brief: {
+    problem: "Launch an unmarked white paper plane from a robot dog and steer it into a 2 m balloon 15 m away using only a single onboard camera.",
+    approach: "Replaced an unworkable 4-state LQR with a 1 s window PD controller on heading error driving 30 ms stick taps via an I2C DAC, paired with motion-based plane tracking and Hailo-8 YOLOv8n.",
+    role: "Designed the short-window tap PD controller, camera/Hailo-8 perception pipeline, and GP8413 I2C DAC remote interface.",
+    result: "12 verified balloon hits across day and night flights (at most four 30 ms taps per flight); detector generalized from white training balloons to a blue competition balloon."
+  },
   tags: ["Control Systems", "Computer Vision", "Raspberry Pi", "YOLOv8", "Hailo-8", "Python", "PD Control"],
   thumbnail: "resources/Pictures/advanced-feedback-control-drone/photo_lite3_mounted_side.jpg",
   date: "2026",

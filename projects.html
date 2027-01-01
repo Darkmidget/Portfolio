@@ -32,17 +32,18 @@
     <div class="page-header">
       <div class="container">
         <h1>Projects</h1>
-        <p>All my projects, experiments, and ongoing work. Filter by category or search to find what you're looking for.</p>
+        <p>Projects, experiments, and engineering write-ups.</p>
       </div>
     </div>
 
     <section class="section" style="padding-top: 0;">
       <div class="container">
-        <div class="filter-bar">
-          <input type="text" class="search-input" placeholder="Search projects..." aria-label="Search projects">
-          <div class="filter-pills" id="filter-pills"></div>
+        <div class="gallery-toolbar">
+          <div class="domain-tabs" id="domain-tabs" role="tablist" aria-label="Filter by domain"></div>
+          <input type="text" class="search-input" placeholder="Search..." aria-label="Search projects">
         </div>
         <div class="projects-grid" id="all-projects"></div>
+        <section class="archive-section" id="archive-section"></section>
       </div>
     </section>
   </main>

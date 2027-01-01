@@ -88,6 +88,14 @@ What I worked on:
   work here ([why](#the-first-attempt-an-lqr-and-why-it-couldnt-work-here)). The flown design is mine: steering
   by taps, and the key idea of steering only in a short window while the plane is still visible, then flying
   straight. I also set the main values: a 1 s window, 30 ms taps, the cruise throttle and the 5 s flight limit.
+
+## Key engineering decisions & adaptations
+
+> [!PIVOT]
+> **4-state LQR → 1 s window PD tap controller:** Real launches showed the 4-state LQR could not converge with quantised 10° stick taps, ~0.25 s delay, and noisy far-field measurements. Pivoting to a 1 s window PD controller drove heading error to zero while the plane was still within 5 m, then let it glide straight.
+
+> [!ADAPTATION]
+> **Motion tracking & unseen balloon colour:** Instead of painting markers on the plane, a frame-difference tracker detects any moving plane regardless of colour. The YOLOv8n ball detector—trained only on white balloons—generalized to the blue competition balloon (~0.9 confidence) and scored 3 final hits.
   I built the code with Claude Code, which also suggested parts of the tuning, such as the median and drift terms
   and the 10° per tap.
 - **Mechanical:** the camera mount, the Raspberry Pi mount and the launcher mount, the launcher's design and the

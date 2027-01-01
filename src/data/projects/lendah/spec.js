@@ -3,6 +3,11 @@ const PROJECT_lendah = {
   title: "LendAh",
   status: "completed",
   category: "Social Fintech",
+  tier: "archive",
+  roles: ["software-ai"],
+  ownership: "Cloud & Backend Developer",
+  outcome: "Serverless AWS Lambda + DynamoDB + Cognito prototype",
+  evidence: [],
   tags: ["AWS", "Serverless", "Fintech", "Education", "Social Impact"],
   thumbnail: "resources/Pictures/lendah/cover.svg", // add resources/Pictures/lendah/cover.jpg and put the path here
   date: "2020",

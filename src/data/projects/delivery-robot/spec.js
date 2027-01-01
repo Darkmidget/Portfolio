@@ -3,6 +3,17 @@ const PROJECT_delivery_robot = {
   title: "Delivery Robot",
   status: "completed",
   category: "Robotics",
+  tier: "standard",
+  roles: ["robotics", "embedded-hw"],
+  ownership: "Robotics & Embedded Developer",
+  outcome: "Autonomous ROS waypoint navigation with LiDAR, IMU & RTK-GPS",
+  evidence: ["Hardware"],
+  brief: {
+    problem: "Build an autonomous outdoor/indoor delivery platform capable of waypoint recording and return-to-origin.",
+    approach: "Integrated ROS (slam_gmapping, AMCL, move_base) on Lubuntu/Raspberry Pi with Hokuyo LiDAR, ZED-F9P GPS, VESC BLDCs, and Arduino Mega.",
+    role: "Full-stack robotics integration across ROS navigation, Fusion 360 chassis parts, and XBee telemetry.",
+    result: "Demonstrated autonomous waypoint navigation, sensor fusion, and remote teleoperation."
+  },
   tags: ["Python", "ROS", "C/C++", "Arduino", "Raspberry Pi", "LIDAR", "GPS"],
   thumbnail: "resources/Pictures/delivery-robot/cover.png",
   date: "2020",

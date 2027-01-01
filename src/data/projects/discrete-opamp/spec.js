@@ -3,6 +3,16 @@ const PROJECT_discrete_opamp = {
   title: "Discrete Multi-Stage BJT Audio Power Amplifier",
   status: "completed",
   category: "Electronics",
+  tier: "standard",
+  ownership: "Analog Circuit Designer",
+  outcome: "Gain >30, 30 Hz–1.5 MHz passband into 8 Ω on breadboard & LTSpice",
+  evidence: ["Hardware", "Simulation", "Bench Test"],
+  brief: {
+    problem: "Design a discrete BJT audio power amplifier on ±9V rails driving an 8 Ω load with >22 closed-loop gain and ≥0.6 W output without an op-amp IC.",
+    approach: "Built a 4-stage topology (differential pair, VAS, emitter follower, Class AB push-pull) with negative feedback, simulated in LTSpice and tested on breadboard.",
+    role: "Circuit design, LTSpice simulation, and physical breadboard verification.",
+    result: "Achieved >30 voltage gain, 30 Hz–1.5 MHz passband, and 3.5 W theoretical peak power; documented low-frequency roll-off (<30 Hz) and 0.85 W static dissipation."
+  },
   tags: [
     "Audio Amplifier",
     "BJT",

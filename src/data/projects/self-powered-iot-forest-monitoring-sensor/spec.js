@@ -3,6 +3,16 @@ const PROJECT_self_powered_iot_forest_monitoring_sensor = {
   title: "Self-Powered IoT Forest Monitoring Sensor",
   status: "completed",
   category: "Hardware",
+  tier: "standard",
+  ownership: "IoT & Materials Engineer",
+  outcome: "30–50 MHz canopy-penetrating RF · 1.33% moisture absorption enclosure",
+  evidence: ["Hardware", "Bench Test"],
+  brief: {
+    problem: "Off-grid forest sensors fail under dense canopy RF attenuation and high-humidity enclosure degradation.",
+    approach: "Combined 30–50 MHz low-frequency RF transmission with energy harvesting inside a 10:1 PETG + CaCO3 composite 3D-printed enclosure.",
+    role: "Engineered the RF/energy-harvesting architecture and composite material enclosure testing.",
+    result: "Achieved 1.33% moisture absorption and micro-reinforced impact resistance for Nature-Based Solutions MRV."
+  },
   tags: [
     "IoT",
     "RF",

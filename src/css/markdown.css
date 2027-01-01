@@ -150,6 +150,29 @@
 .markdown-content .callout-warning,
 .markdown-content .callout-caution { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.07); }
 .markdown-content .callout-error { border-left-color: #ef4444; background: rgba(239, 68, 68, 0.07); }
+.markdown-content .callout-decision { border-left-color: var(--color-primary); background: rgba(99, 102, 241, 0.08); }
+.markdown-content .callout-adaptation,
+.markdown-content .callout-pivot { border-left-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content video {
+  scroll-margin-top: calc(var(--navbar-h) + 24px);
+}
+
+.markdown-content details.deep-dive {
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.markdown-content details.deep-dive summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-primary-hover);
+}
 
 /* Long URLs / file names never push the page sideways */
 .markdown-content { overflow-wrap: anywhere; }

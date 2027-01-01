@@ -90,3 +90,11 @@ The system is modular and non-destructive: it retrofits onto current SCBA masks 
 ## Impact
 
 The prototype demonstrates that a low-cost add-on can give responders hands-free thermal vision in smoke, as a stepping stone toward integrated protective gear.
+
+## Key engineering decisions & adaptations
+
+> [!DECISION]
+> **Non-destructive mask retrofit vs. integrated SCBA:** Instead of modifying certified SCBA masks, we designed a detachable 3D-printed add-on that mounts onto existing masks and helmets without changing firefighter procedures.
+
+> [!ADAPTATION]
+> **Optical path & thermal-cycle tuning:** Iterated custom lens and polarising-film placement so the projected thermal feed stays legible inside a fogged mask without blocking peripheral vision, while balancing Raspberry Pi 5 heat-induced latency to match 35–40 minute firefighting work-rest cycles.
