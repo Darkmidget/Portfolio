@@ -15,9 +15,9 @@ SEMI Southeast Asia organized SEMI TECH Zoomers Bootcamp 2.0 from 22 to 25 Septe
 | Day 2 | 24 Sep 2026 | Morning tour of SSMC (8-inch specialty foundry: sub-fab, SMIF pod handling, gowning, automation, diffusion AMA) and afternoon tour of Siltronic Singapore (300 mm polishing gallery and 200 mm window tour) | SSMC and Siltronic Singapore |
 | Day 3 | 25 Sep 2026 | A*STAR Innovate forums on AI and advanced packaging, career briefing, and Group 8 pitch to industry judges | Resorts World Sentosa |
 
-During Day 1 at SUTD, the front-end manufacturing session covered RCA cleaning, thermal oxidation, spin coating, photolithography, reactive ion etching (RIE), and ion implantation. In the Room 2.207 cleanroom lab, we practiced wafer handling and metrology inside the yellow-light lithography area.
+During Day 1 at SUTD, the front-end manufacturing session covered RCA cleaning, thermal oxidation, spin coating, photolithography, reactive ion etching (RIE), and ion implantation. In the Room 2.207 cleanroom lab, we practiced wafer handling and metrology inside the yellow-light lithography area, alongside examples of finished nanopatterned silicon wafers.
 
-![Wafer handling in the SUTD yellow-light photolithography cleanroom](resources/Pictures/semi-tech-zoomers-2026/cleanroom-wafer-handling.jpg)
+![Nanopatterned structural-color silicon wafer showing the Singapore skyline inside an IC pinout](resources/Pictures/semi-tech-zoomers-2026/patterned-silicon-wafer.jpg)
 
 ## Challenge problem: why inference power is memory-bound
 
